@@ -28,6 +28,7 @@ var closeBulk3 = DC.bulk.closeBulk3;
 var closeConfirm = DC.modal.closeConfirm;
 var closeDepotMenu = DC.depot.closeDepotMenu;
 var closeIconPicker = DC.icons.closeIconPicker;
+var closeRecovery = DC.settings.closeRecovery;
 var closeSettings = DC.settings.closeSettings;
 var closeShortcuts = DC.shortcuts.closeShortcuts;
 var countSelection = DC.batch.countSelection;
@@ -61,10 +62,12 @@ var onSettingsIconChange = DC.settings.onSettingsIconChange;
 var onSettingsLangChange = DC.settings.onSettingsLangChange;
 var openDepotMenu = DC.depot.openDepotMenu;
 var openIconPicker = DC.icons.openIconPicker;
+var openRecovery = DC.settings.openRecovery;
 var openSettings = DC.settings.openSettings;
 var openShortcuts = DC.shortcuts.openShortcuts;
 var persist = DC.store.persist;
 var readScale = DC.settings.readScale;
+var recoveryTabTrap = DC.settings.recoveryTabTrap;
 var render = DC.list.render;
 var renderList = DC.list.renderList;
 var resetForm = DC.items.resetForm;
@@ -322,6 +325,13 @@ function bindEvents(){
   /* Fix (clear actions): maintenance actions in the settings dialog */
   el.btnClearBackup.addEventListener('click', onClearBackupHistory);
   el.btnClearAll.addEventListener('click', onClearAllData);
+  /* Fix (snapshot recovery): Settings > Recover + custom recovery dialog */
+  el.btnRecover.addEventListener('click', openRecovery);
+  el.recoveryClose.addEventListener('click', closeRecovery);
+  el.recoveryOverlay.addEventListener('click', function(ev){
+    if (ev.target === el.recoveryOverlay) closeRecovery(); // backdrop = close
+  });
+  el.recoveryOverlay.addEventListener('keydown', recoveryTabTrap); // a11y: Tab focus trap
   /* Fix (auto-save): session Auto-save toggle + the manual save button */
   el.setAutoSave.addEventListener('click', onAutoSaveToggle); // Fix (auto-save switch): a <button> fires click for both Enter and Space
   el.btnSaveNow.addEventListener('click', onSaveNow);
@@ -379,6 +389,8 @@ function bindEvents(){
         else closeBulk3();
       } else if (!el.overlay.classList.contains('hidden')){
         closeConfirm(false);
+      } else if (!el.recoveryOverlay.classList.contains('hidden')){
+        closeRecovery(); // Fix (snapshot recovery): Escape closes recovery (confirmation first)
       } else if (!el.settingsOverlay.classList.contains('hidden')){
         closeSettings(); // Fix (settings): Escape closes the settings dialog
       } else if (depotMenuIsOpen()){

@@ -20,8 +20,10 @@ var el = DC.el;
 var getLang = DC.i18n.getLang;
 var hasUnsavedChanges = DC.store.hasUnsavedChanges; // Fix (auto-save)
 var hideImportReport = DC.csv.hideImportReport;   // Fix (clear actions)
+var listSnapshots = DC.backup.listSnapshots;      // Fix (snapshot recovery)
 var persist = DC.store.persist;                   // Fix (clear actions)
 var render = DC.list.render;
+var restoreSnapshot = DC.backup.restoreSnapshot;  // Fix (snapshot recovery)
 var saveNow = DC.store.saveNow;                   // Fix (auto-save)
 var setAutoSave = DC.store.setAutoSave;           // Fix (auto-save)
 var setLang = DC.i18n.setLang;
@@ -36,6 +38,8 @@ var t = DC.i18n.t;
 var SCALE_VALUES = { small: 0.9, normal: 1, large: 1.15, xl: 1.3 };
 var SIZE_KEYS = { small: 'sizeSmall', normal: 'sizeNormal', large: 'sizeLarge', xl: 'sizeExtraLarge' };
 var settingsLastFocused = null;
+/* Fix (snapshot recovery): the inline error key survives a language re-render. */
+var recoveryErrorKey = null;
 function readScale(key){
   try { var v = localStorage.getItem(key); return SCALE_VALUES[v] ? v : 'normal'; } catch(e){ return 'normal'; }
 }
@@ -70,6 +74,9 @@ function applySettingsText(){
   /* Fix (clear actions): maintenance buttons */
   el.btnClearBackup.textContent = t('clearBackupHistoryButton');
   el.btnClearAll.textContent = t('clearAllDataButton');
+  /* Fix (snapshot recovery): translated Recover action + open recovery dialog */
+  el.btnRecover.textContent = t('recoverButton');
+  applyRecoveryText();
   el.setClose.textContent = t('close');
   el.btnSettings.setAttribute('aria-label', t('settingsButton'));
   el.btnSettings.title = t('settingsButton');
@@ -90,6 +97,128 @@ function applySettingsText(){
   });
   el.setFont.value = state.fontScale;
   el.setIcon.value = state.iconScale;
+}
+/* Fix (snapshot recovery): localize the dialog and (only while it is open) rebuild its
+   snapshot list in the newly selected language. */
+function applyRecoveryText(){
+  if (!el.recoveryTitle) return;
+  el.recoveryTitle.textContent = t('recoverModalTitle');
+  el.recoveryClose.textContent = t('close');
+  if (!el.recoveryOverlay.classList.contains('hidden')){
+    renderRecovery();
+  } else {
+    el.recoveryEmpty.textContent = t('recoverEmpty');
+    if (el.recoveryError){
+      el.recoveryError.textContent = recoveryErrorKey ? t(recoveryErrorKey) : '';
+      el.recoveryError.classList.toggle('hidden', !recoveryErrorKey);
+    }
+  }
+}
+function setRecoveryError(key){
+  recoveryErrorKey = key || null;
+  if (!el.recoveryError) return;
+  el.recoveryError.textContent = recoveryErrorKey ? t(recoveryErrorKey) : '';
+  el.recoveryError.classList.toggle('hidden', !recoveryErrorKey);
+}
+function formatRecoveryDate(ts){
+  var date = new Date(ts);
+  try { return date.toLocaleString(state.lang); }
+  catch(e){ return date.toLocaleString(); }
+}
+/* The list is built from listSnapshots(), which already returns normalized detached
+   entries. Only DOM text is created, so snapshot names/metadata can never inject HTML. */
+function renderRecovery(){
+  if (!el.recoveryList) return;
+  var active = document.activeElement;
+  var focusIndex = -1;
+  for (var i = 0; i < el.recoveryList.children.length; i++){
+    if (el.recoveryList.children[i] === active){ focusIndex = i; break; }
+  }
+  el.recoveryList.innerHTML = '';
+  var snaps = listSnapshots();
+  snaps.forEach(function(snapshot){
+    var data = snapshot.data;
+    var items = 0;
+    data.depots.forEach(function(dep){ items += dep.items.length; });
+    var depots = data.depots.length;
+    var date = formatRecoveryDate(snapshot.ts);
+    var meta = t('recoverSnapshotMeta', { items: items, depots: depots });
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'recovery-option';
+    btn.setAttribute('aria-label', t('recoverSnapshotAria', {
+      date: date, items: items, depots: depots
+    }));
+    btn.title = t('recoverSnapshotAria', { date: date, items: items, depots: depots });
+    var dateSpan = document.createElement('span');
+    dateSpan.className = 'recovery-date';
+    dateSpan.textContent = date;
+    var metaSpan = document.createElement('span');
+    metaSpan.className = 'recovery-meta';
+    metaSpan.textContent = meta;
+    btn.appendChild(dateSpan);
+    btn.appendChild(metaSpan);
+    btn.addEventListener('click', function(){ confirmRecovery(snapshot); });
+    el.recoveryList.appendChild(btn);
+  });
+  el.recoveryEmpty.textContent = t('recoverEmpty');
+  el.recoveryEmpty.classList.toggle('hidden', snaps.length > 0);
+  if (el.recoveryError){
+    el.recoveryError.textContent = recoveryErrorKey ? t(recoveryErrorKey) : '';
+    el.recoveryError.classList.toggle('hidden', !recoveryErrorKey);
+  }
+  if (focusIndex >= 0 && el.recoveryList.children[focusIndex]){
+    try { el.recoveryList.children[focusIndex].focus(); } catch(e){}
+  }
+}
+function openRecovery(){
+  recoveryErrorKey = null;
+  el.recoveryOverlay.classList.remove('hidden');
+  applyRecoveryText();
+  var first = el.recoveryList.querySelector('.recovery-option') || el.recoveryClose;
+  if (first && first.focus){ try { first.focus(); } catch(e){} }
+}
+function closeRecovery(){
+  el.recoveryOverlay.classList.add('hidden');
+  recoveryErrorKey = null;
+  setRecoveryError(null);
+  if (el.btnRecover && el.btnRecover.focus){ try { el.btnRecover.focus(); } catch(e){} }
+}
+function recoveryTabTrap(ev){
+  if (ev.key !== 'Tab') return;
+  var f = el.recoveryOverlay.querySelectorAll('button:not([disabled]):not(.hidden)');
+  if (!f.length) return;
+  var first = f[0], last = f[f.length - 1];
+  if (ev.shiftKey){
+    if (document.activeElement === first || document.activeElement === el.recoveryOverlay){
+      ev.preventDefault(); last.focus();
+    }
+  } else if (document.activeElement === last){
+    ev.preventDefault(); first.focus();
+  }
+}
+function confirmRecovery(snapshot){
+  setRecoveryError(null);
+  var date = formatRecoveryDate(snapshot.ts);
+  askConfirm({
+    title: t('recoverConfirmTitle'),
+    message: t('recoverConfirmBody', { date: date }),
+    okLabel: t('recoverConfirmButton'),
+    danger: true,
+    focusCancel: true
+  }).then(function(ok){
+    if (!ok) return;
+    var result = restoreSnapshot(snapshot);
+    if (!result || !result.ok){
+      var key = (result && result.reason === 'invalid') ? 'recoverInvalid' : 'recoverFailed';
+      setRecoveryError(key);
+      announce(t(key), true);
+      return;
+    }
+    closeRecovery();
+    closeSettings();
+    showToast(t('recoverSuccess'), 'success');
+  });
 }
 function openSettings(){
   settingsLastFocused = document.activeElement;
@@ -314,6 +443,7 @@ function onSaveNow(){
 DC.settings.applyFontScale = applyFontScale;
 DC.settings.applyIconScale = applyIconScale;
 DC.settings.applySettingsText = applySettingsText;
+DC.settings.closeRecovery = closeRecovery;
 DC.settings.closeSettings = closeSettings;
 DC.settings.onAutoSaveToggle = onAutoSaveToggle;
 DC.settings.onClearAllData = onClearAllData;
@@ -323,8 +453,10 @@ DC.settings.onSaveNow = onSaveNow;
 DC.settings.onSettingsFontChange = onSettingsFontChange;
 DC.settings.onSettingsIconChange = onSettingsIconChange;
 DC.settings.onSettingsLangChange = onSettingsLangChange;
+DC.settings.openRecovery = openRecovery;
 DC.settings.openSettings = openSettings;
 DC.settings.readScale = readScale;
+DC.settings.recoveryTabTrap = recoveryTabTrap;
 DC.settings.settingsTabTrap = settingsTabTrap;
 DC.settings.syncAutoSaveToggle = syncAutoSaveToggle;
 })();

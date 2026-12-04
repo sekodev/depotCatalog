@@ -15,6 +15,29 @@
 .modal h2{font-size:1.05rem;margin-bottom:.5rem}
 .modal p{font-size:.95rem;color:var(--muted);margin-bottom:1.1rem;line-height:1.5;white-space:pre-line}
 .modal-actions{display:flex;justify-content:flex-end;gap:.5rem;flex-wrap:wrap}
+/* Fix (snapshot recovery): dedicated recovery dialog. It sits above Settings (45) but
+   below the shared confirmation overlay (50), so the restore confirmation is always on
+   top. The list scrolls independently on short screens. */
+.recovery-overlay{z-index:45}
+.recovery-modal{max-width:520px}
+.recovery-list{
+  display:flex;flex-direction:column;gap:.45rem;
+  max-height:min(50vh,320px);overflow-y:auto;
+  margin:0 0 1rem;padding:.05rem;
+}
+.recovery-list:empty{display:none}
+.recovery-option{
+  display:block;width:100%;text-align:left;cursor:pointer;font-family:inherit;
+  background:var(--bg);color:var(--text);
+  border:1px solid var(--border);border-radius:8px;
+  padding:.6rem .7rem;min-height:44px;
+}
+.recovery-option:hover{border-color:var(--accent)}
+.recovery-option:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.recovery-date{display:block;font-size:.95rem;font-weight:600;overflow-wrap:anywhere}
+.recovery-meta{display:block;margin-top:.15rem;font-size:.85rem;color:var(--muted)}
+.recovery-empty{margin:0 0 1rem}
+.recovery-error{color:var(--danger);margin:0 0 1rem}
 .toast{
   position:fixed;left:50%;transform:translateX(-50%);
   bottom:max(1.25rem,env(safe-area-inset-bottom,0px));

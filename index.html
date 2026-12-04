@@ -426,9 +426,13 @@
         <span class="sw-icon sw-moon" aria-hidden="true">💾</span>
       </button>
     </div>
-    <!-- Fix (clear actions): maintenance actions, above Reset to defaults.
-         The two buttons are separated by a divider so their different blast
-         radii read as distinct actions. Labels come from translations. -->
+    <!-- Fix (clear actions + snapshot recovery): maintenance actions, above Reset to
+         defaults. Recover and Clear backup history are non-destructive to current data;
+         Clear all data is separated by a divider because its blast radius is different.
+         Labels come from translations. -->
+    <div class="settings-row">
+      <button type="button" id="btnRecover" class="btn btn-secondary"></button>
+    </div>
     <div class="settings-row">
       <button type="button" id="btnClearBackup" class="btn btn-secondary"></button>
     </div>
@@ -439,6 +443,20 @@
     <div class="modal-actions">
       <button type="button" id="btnResetSettings" class="btn btn-secondary"></button>
       <button type="button" id="setClose" class="btn btn-primary"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Snapshot recovery modal (Fix: snapshot recovery). Kept below the shared confirmation
+     overlay in z-index so the destructive restore confirmation always renders on top. -->
+<div class="overlay recovery-overlay hidden" id="recoveryOverlay">
+  <div class="modal recovery-modal" role="dialog" aria-modal="true" aria-labelledby="recoveryTitle">
+    <h2 id="recoveryTitle"></h2>
+    <div id="recoveryList" class="recovery-list" role="group" aria-labelledby="recoveryTitle"></div>
+    <p id="recoveryEmpty" class="hint-inline recovery-empty"></p>
+    <p id="recoveryError" class="hint-inline recovery-error hidden"></p>
+    <div class="modal-actions">
+      <button type="button" id="recoveryClose" class="btn btn-secondary"></button>
     </div>
   </div>
 </div>

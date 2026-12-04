@@ -35,6 +35,8 @@ var el = {};
  'btnSettings','settingsOverlay','settingsTitle','setLang','lblSetLang','setFont','lblSetFont','setIcon','lblSetIcon','btnResetSettings','setClose',
  /* Fix (clear actions): Settings > Clear backup history / Clear all data */
  'btnClearBackup','btnClearAll',
+ /* Fix (snapshot recovery): Settings > Recover + custom recovery dialog */
+ 'btnRecover','recoveryOverlay','recoveryTitle','recoveryList','recoveryEmpty','recoveryError','recoveryClose',
  /* Fix (auto-save): settings toggle + the manual save button beside the indicator */
  'setAutoSave','lblSetAutoSave','btnSaveNow',
  /* Fix (new category modal) */
