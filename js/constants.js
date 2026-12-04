@@ -13,6 +13,8 @@ var LS_THEME   = 'depotCatalog.theme';
 /* Fix (settings): font/icon scale preference keys */
 var LS_FONT    = 'depotCatalog.fontScale';
 var LS_ICON    = 'depotCatalog.iconScale';
+/* Fix (page size persistence): page-size preference key */
+var LS_PAGE_SIZE = 'depotCatalog.pageSize';
 var MAX_SNAPS = 5;
 
 /* Exports. */
@@ -21,6 +23,7 @@ DC.const.LS_FONT = LS_FONT;
 DC.const.LS_ICON = LS_ICON;
 DC.const.LS_LANG = LS_LANG;
 DC.const.LS_LEGACY = LS_LEGACY;
+DC.const.LS_PAGE_SIZE = LS_PAGE_SIZE;
 DC.const.LS_THEME = LS_THEME;
 DC.const.MAX_SNAPS = MAX_SNAPS;
 })();

@@ -118,8 +118,6 @@ function selectDepot(id){
   state.sort = { key: null, dir: null }; // Fix (sortable columns): sort resets to Default on depot switch
   state.selectedIds = {}; // Fix (batch select): depot switch clears selection
   state.page = 1;
-  state.pageSize = 5;
-  el.selPageSize.value = '5';
   state.editingId = null;
   el.inpSearch.value = '';
   el.btnClearSearch.classList.add('hidden');

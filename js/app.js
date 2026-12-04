@@ -7,6 +7,7 @@ DC.app = DC.app || {};
 /* Aliases to already-loaded modules (read once, at load time). */
 var LS_FONT = DC.const.LS_FONT;
 var LS_ICON = DC.const.LS_ICON;
+var LS_PAGE_SIZE = DC.const.LS_PAGE_SIZE;
 var announce = DC.announce.announce;
 var applyFavicon = DC.favicon.applyFavicon;
 var applyFontScale = DC.settings.applyFontScale;
@@ -82,6 +83,16 @@ var toggleSelectAll = DC.batch.toggleSelectAll;
 var toggleTheme = DC.theme.toggleTheme;
 
 
+/* Fix (page size persistence): canonical values for both storage and the selector.
+   Stored values are strings, so only exact matches are accepted. */
+var PAGE_SIZE_VALUES = ['5', '10', '15', '20'];
+function readPageSize(){
+  try {
+    var v = localStorage.getItem(LS_PAGE_SIZE);
+    return PAGE_SIZE_VALUES.indexOf(v) !== -1 ? Number(v) : 5;
+  } catch(e){ return 5; }
+}
+
 /* ================= Event wiring & init ================= */
 function bindEvents(){
   el.productForm.addEventListener('submit', handleFormSubmit);
@@ -100,9 +111,13 @@ function bindEvents(){
     el.btnToggleAdd.focus();
   });
   el.selPageSize.addEventListener('change', function(){
-    var n = parseInt(el.selPageSize.value, 10);
-    if (isNaN(n) || n < 1) return;
+    var raw = el.selPageSize.value;
+    if (PAGE_SIZE_VALUES.indexOf(raw) === -1) return;
+    var n = Number(raw);
     state.pageSize = n;
+    /* Fix (page size persistence): a UI preference, saved directly like the other
+       preferences (never through store.save()/persist() and never snapshotted). */
+    try { localStorage.setItem(LS_PAGE_SIZE, raw); } catch(e){}
     state.page = 1;       // page size changed => back to first page
     state.editingId = null; // editing row may not exist on the new page
     renderList();
@@ -428,6 +443,10 @@ function init(){
   }
   checkStorage();
   state.lang = detectLang(); // runs BEFORE data load so migration can pick the language
+  /* Fix (page size persistence): restore the preference before the first render and
+     keep the existing selector in sync with the restored value. */
+  state.pageSize = readPageSize();
+  el.selPageSize.value = String(state.pageSize);
   /* Fix (settings): load the saved scales (the head script already applied them pre-paint;
      this syncs state and guarantees the values are applied on every start) */
   state.fontScale = readScale(LS_FONT);
