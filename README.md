@@ -16,21 +16,25 @@ The scripts are plain `<script src>` files (no ES modules, no bundler) so the ap
 
 ## Features
 
-- **CRUD**: add products (name + location + amount + category) via a toggleable add-form, inline row editing (Enter to jump/save, Escape to cancel), delete (with confirmation)
+- **CRUD**: add products (name + location + category + amount) via a toggleable add-form, inline row editing (Enter to jump/save, Escape to cancel), delete (with confirmation)
 - **Live search**: filters by name, location or category, case-insensitive; search box is focused on page load
-- **Pagination**: selectable page size (5/10/15/20, default 5), numbered pages with previous/next; current page highlighted
+- **Pagination**: selectable page size (5/10/15/20, default 5; saved in `localStorage` and restored on reload; changing it returns to page 1), numbered pages with previous/next; current page highlighted
 - **Sorting**: click the "Product", "Location" or "Category" column headers to cycle ascending → descending → insertion order; indicators (↑/↓/↕) show the state; sort resets when switching depots and persists across searches
+- **Multi-depot management**: the depot-name menu switches between independent catalogs; add, rename, and delete depots from the same menu (deleting the last one creates a fresh default depot). Each depot keeps its own items and optional custom icon, and the active depot is remembered across reloads
 - **Depot icons**: the icon left of the depot name opens a picker with 20 preset emoji (4×5 grid); clicking a tile marks it as the **pending** choice (applied icon keeps a subtle outline) and **Save** commits it — **Cancel/Escape** discard the change; the choice is stored per depot in a separate `depotIcons` map, drives the dynamic favicon (canvas → data URL, `assets/icon.png` kept as fallback), and 📦 removes the entry so the fallback applies
+- **Categories**: in Add, inline edit, and Bulk edit, Category is a dropdown built from the active depot's saved categories (trimmed, case-insensitively unique, first-seen casing kept, sorted A→Z). The **Add new category** entry opens a modal; an existing category wins over different typed casing, and a new name becomes a regular option only after an item is saved with it
 - **Batch selection**: row checkboxes plus a "select all" header checkbox (current page only); icon buttons "🗑️ (N)" (remove confirmation modal) and "✏️ (N)" (bulk edit) appear while rows are checked — their accessible name and hover tooltip read "Remove selected items (N)" / "Edit selected items (N)" (Turkish: "Seçilen kayıtları kaldır (N)" / "Seçilen kayıtları düzenle (N)"); the selection is cleared on search, depot switch and page change
 - **Bulk edit**: "Edit selected (N)" opens a three-step dialog — 1) choose fields to change (Name / Location / Amount / Category; unchecked fields stay untouched), 2) a preview listing every affected item plus any **merge groups** (items that would end up with the same name + location, case-insensitive and trimmed, are combined — lowest id kept, amounts summed, always shown *before* applying), 3) a final report with the update/merge counts; empty Location or Category is allowed with a warning (an empty Category **clears** it), empty Amount defaults to 1, and the batch selection is cleared after applying
 - **Duplicate protection**: while typing a product name in Add mode, matching products are listed under the input; exact duplicates (same name + location) are blocked with an alert; same name at a different location asks for confirmation
 - **Missing location check**: adding without a location asks whether to continue anyway
-- **Smart inputs**: first letters of name/location/category auto-capitalize; pasted or edited values are left untouched
+- **Smart inputs**: first letters of name/location auto-capitalize, as do newly typed names in the **Add new category** modal; pasted or edited values are left untouched
 - **Edit mode**: clicking Edit turns the row into inputs, highlights it, and moves focus to the Product Name field
-- **Persistence**: `localStorage`; automatic rolling snapshots (last 5) saved silently after every change
-- **Backup**: "Export to CSV" saves the **active depot** as `depotCatalog_{depotName}_D{DDMMYY}_T{HHMM}.csv` with `Name,Location,Amount,Category` columns (a warning modal reminds you only the current depot is exported); "Import from CSV" appends `Name,Location,Amount,Category` rows after a summary listing duplicate rows, missing-field rows, and rows whose missing/invalid Amount was defaulted to 1 — the `Category` column is optional (if absent, every imported row gets an empty category), duplicate detection stays name + location only; a dismissible notice repeats the skipped/defaulted details
-- **i18n**: Turkish (default) and English, auto-detected from browser language; switch inside the settings dialog
-- **Settings** (⚙️ gear, right of the theme toggle): choose the language, the base **font size** (Small 90% / Normal 100% / Large 115% / Extra Large 130%) and the **icon size** (same four steps, applied to row actions, toolbar arrows, pagination arrows, theme and gear icons — not to the depot icon, which follows the title size); each change applies live, is announced to screen readers and is remembered in `localStorage` (`depotCatalog.lang` / `depotCatalog.fontScale` / `depotCatalog.iconScale`, applied before first paint to avoid a flash); "Reset to defaults" restores the device-detected language plus Normal sizes after a confirmation
+- **Persistence and auto-save**: catalog data lives in `localStorage`. Auto-save is ON by default, and that preference survives reloads. While auto-save is ON, normal catalog changes are written immediately and add a rolling snapshot (the latest 5 are kept). Turning auto-save OFF requires confirmation; while it is OFF, normal changes stay in memory and `save()` writes neither catalog data nor a snapshot. The save-state area then shows a persistent **"Changes not saved."** state and a **Save now** button when changes are pending; **Save now** writes immediately and creates a snapshot, and turning auto-save back ON saves pending changes first. A native `beforeunload` warning is armed only when auto-save is OFF and changes are pending; the browser controls its exact wording
+- **Backup (CSV)**: **Export to CSV** saves only the **active depot** as `depotCatalog_{depotName}_D{DDMMYY}_T{HHMM}.csv` (a warning modal reminds you that other depots are not included). The header is `Name,Location,Category,Amount`; when the active depot has a custom icon, an optional `# depotIcon:<emoji>` line precedes it. **Import from CSV** appends valid rows after a summary listing duplicate rows, rows missing a name, rows with no location, and rows whose missing/invalid Amount was defaulted to 1 (a dismissible notice repeats the skipped/defaulted details). All four header columns are required in that order, but an individual Category value may be empty; duplicate detection remains name + location only. See [CSV format](#csv-format)
+- **Snapshot recovery**: **Settings → Recover** lists usable snapshots newest first with their timestamp, item count, and depot count. Restoring asks for confirmation, first snapshots the current catalog (so the immediately preceding state stays in the rolling history), then replaces the visible catalog. An invalid snapshot or a failed pre-snapshot/main write leaves the current catalog untouched; language, theme, font/icon-size, and page-size preferences are preserved
+- **Maintenance**: **Settings → Clear backup history** deletes all snapshots without changing catalog data, depot icons, or preferences, and without creating a replacement snapshot. **Settings → Clear all data** asks for confirmation, resets the catalog to one empty default depot, removes depot icons and all snapshots, and persists the cleared state without writing a snapshot; language, theme, and font/icon-size preferences are kept
+- **i18n**: English is the default and fallback. Turkish is selected by a saved Turkish preference or, when no preference is saved, by Turkish device-language detection; other cases fall back to English, as do missing translation strings. Switch language inside the settings dialog
+- **Settings** (⚙️ gear, right of the theme toggle): choose the language, the base **font size** (Small 90% / Normal 100% / Large 115% / Extra Large 130%) and the **icon size** (same four steps, applied to row actions, toolbar arrows, pagination arrows, theme and gear icons — not to the depot icon, which follows the title size); each change applies live, is announced to screen readers and is remembered in `localStorage` (`depotCatalog.lang` / `depotCatalog.fontScale` / `depotCatalog.iconScale`, applied before first paint to avoid a flash). The same dialog contains the auto-save toggle and the recovery/maintenance actions; **Reset to defaults** asks for confirmation, flushes pending changes first, restores the device-detected language using the same English/Turkish rule, returns font and icon sizes to Normal, and turns auto-save ON
 - **Privacy**: all prompts are custom in-app modals; footer shows "All data is stored locally on your device."
 - **Responsive**: desktop and mobile; dark mode follows OS setting
 
@@ -46,6 +50,23 @@ If a file is missing or failed to load (for example only `index.html` was copied
 `Application scripts failed to load. Please refresh or re-download the app.`
 (Turkish: `Uygulama betikleri yüklenemedi. Lütfen yenileyin veya uygulamayı yeniden indirin.`)
 instead of appearing silently broken.
+
+## CSV format
+
+CSV is the manual transfer format and always applies to the **active depot**. Exported files are UTF-8 with a BOM and use the following layout; the first line is optional and is written only when that depot has a custom icon (the 📦 fallback is not written):
+
+```csv
+# depotIcon:🧰
+Name,Location,Category,Amount
+"Bolt, M8",A-1,Hardware,25
+Spare washer,A-2,,
+```
+
+- All four header columns are required in that exact order. Header names are matched case-insensitively and surrounding whitespace is ignored; the old `Name,Location,Amount,Category` order is rejected.
+- An individual Category value may be empty, but the Category column itself cannot be omitted.
+- A row without a Name is skipped. An empty Location is allowed and reported. A missing or invalid Amount defaults to `1`.
+- The optional `# depotIcon:<emoji>` line must come **before** the header. On import it applies that icon to the active depot; a file without this line imports normally.
+- Import appends valid rows to the active depot after a summary. Duplicate detection uses Name + Location only, trimmed and case-insensitive.
 
 ## Editing / Adding Languages (translations.js)
 
@@ -86,7 +107,24 @@ The site will be live at `https://<user>.github.io/depotCatalog/`.
 ## Data notes
 
 - Data is scoped to the browser **origin**, so entries made via `file://` are separate from those on the GitHub Pages URL. Use **Export to CSV / Import from CSV** to move data between origins or devices (exports are per-depot).
-- Internal auto-backups are JSON snapshots kept in `localStorage` (rolling window of the last 5); there is no downloadable JSON backup — CSV is the transfer format.
-- Older data or snapshots without an `amount` field are migrated silently to `amount = 1` on load.
-- Older data or snapshots without a `category` field are migrated silently to `category = ""` on load (and when snapshots are read); an empty category is displayed as `-` in the stock list but stored as an empty string, and it is never part of duplicate detection (which stays name + location only).
+- Internal auto-backups are JSON snapshots kept in `localStorage` under `depotCatalog.snaps.v1` (rolling window of the last 5, newest first). **Settings → Recover** can restore a normalized snapshot; there is still no downloadable JSON backup — CSV is the downloadable transfer format.
+- On main-data load, a missing or invalid `amount` becomes `1` (valid non-negative integers, including `0`, are kept), and a missing or non-string `category` becomes `""`.
+- `readSnaps()` calls `normalizeSnapshots()` whenever snapshots are read. It applies the same Category and Amount rules, repairing non-string/missing categories to `""` and missing/invalid amounts to `1` (invalid includes non-number, non-finite, negative, or fractional values). These repairs are made in memory; reading snapshots does not write them back to storage.
+- An empty category is displayed as `-` in the stock list but stored as an empty string, and it is never part of duplicate detection (which stays name + location only).
+
+### Local storage keys
+
+| Key | Contents |
+|---|---|
+| `depotCatalog.data.v2` | Current multi-depot catalog: depots and items, active depot, ID counters, and the per-depot icon map |
+| `depotCatalog.items.v1` | Legacy pre-multi-depot catalog; read for one-time migration and removed after a successful write |
+| `depotCatalog.snaps.v1` | Rolling snapshot array, newest first, maximum 5 |
+| `depotCatalog.autoSave` | `"1"` for ON or `"0"` for OFF; missing defaults to ON |
+| `depotCatalog.lang` | Saved language preference (`"en"` or `"tr"`) |
+| `depotCatalog.theme` | Saved theme (`"light"` or `"dark"`) |
+| `depotCatalog.fontScale` | Font scale (`small`, `normal`, `large`, or `xl`) |
+| `depotCatalog.iconScale` | Icon scale (`small`, `normal`, `large`, or `xl`) |
+| `depotCatalog.pageSize` | Page size (`"5"`, `"10"`, `"15"`, or `"20"`) |
+
+*Documentation last updated 2026-12-04 for the implementation through commit `b964ae3` (`b964ae39d9a7f5945299257f7d92cd84a5564add`).*
 
