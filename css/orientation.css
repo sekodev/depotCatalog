@@ -11,16 +11,20 @@
 /* The explicit rule wins over .orient-overlay's display:flex while hidden. */
 .orient-overlay[hidden]{display:none}
 .orient-overlay.orient-visible{opacity:1}
-.orient-phone-wrap{display:flex;align-items:center;justify-content:center;perspective:700px}
-.orient-phone-rotor{width:4.5rem;aspect-ratio:1 / 2;transform-style:preserve-3d;transform-origin:50% 50%;will-change:transform}
+.orient-phone-wrap{display:flex;align-items:center;justify-content:center;position:relative}
+.orient-phone-rotor{width:4.5rem;aspect-ratio:1 / 2;transform-origin:50% 50%;will-change:transform}
 .orient-phone{display:block;width:100%;height:100%}
 @keyframes orientTurn{
-  0%,15%{transform:rotateX(12deg) rotateZ(0deg)}
-  50%{transform:rotateX(18deg) rotateZ(45deg)}
-  85%,100%{transform:rotateX(12deg) rotateZ(90deg)}
+  0%{transform:rotate(0deg)}
+  100%{transform:rotate(90deg)}
 }
 .orient-to-landscape .orient-phone-rotor{animation:orientTurn 3.2s ease-in-out infinite alternate}
 .orient-to-portrait .orient-phone-rotor{animation:orientTurn 3.2s ease-in-out infinite alternate-reverse}
+.orient-phone-arrows{
+  display:none;position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;
+}
+.orient-phone-arrows .arrow-set{display:none}
 .orient-title{
   max-width:22rem;margin:0;font-size:clamp(1.4rem,5.5vw,2rem);
   font-weight:700;line-height:1.25;
@@ -34,6 +38,10 @@ body.orient-scroll-lock{overflow:hidden}
   .orient-to-landscape .orient-phone-rotor,
   .orient-to-portrait .orient-phone-rotor{
     animation:none!important;
-    transform:rotateX(12deg) rotateZ(45deg);
+    transform:none;
+    opacity:1;
   }
+  .orient-phone-arrows{display:block}
+  .orient-to-landscape .orient-phone-arrows .arrow-cw{display:block}
+  .orient-to-portrait .orient-phone-arrows .arrow-ccw{display:block}
 }
