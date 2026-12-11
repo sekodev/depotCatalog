@@ -2,7 +2,7 @@
 
 **Repo:** `c:\Users\serka\Documents\Projects\depotCatalog` · branch `main`
 **Last updated:** after recovery + page-size + English-default + README truth pass + user manual
-**Size:** 47 tracked files (30 JS + 14 CSS + `index.html` + `translations.js` + `manual.js` + `README.md` + assets + meta)
+**Size:** 48 source files (30 JS + 14 CSS + `index.html` + `translations.js` + `manual.js` + `README.md`), plus `assets/`, `.nojekyll`, `.gitattributes`, `LICENSE`, and this file
 **Only in-repo spec:** `README.md` (kept current) and this file.
 
 > **How to use this file:** when starting a new chat, paste this document first and ask the model to (a) read the actual project files, (b) confirm or correct each claim below, (c) report any drift before proposing changes.
@@ -17,7 +17,7 @@
 4. **Recovery UI.** `DC.backup.listSnapshots` + `DC.backup.restoreSnapshot`. Settings → Recover opens a modal listing snapshots, confirms before replacing data, saves a pre-restore snapshot. `normalizeSnapshots()` now repairs `amount` alongside `category`, so old snapshots restore safely.
 5. **User manual.** `?` button opens a 12-section manual. **Shortcuts are now one section inside it.** Old shortcuts modal removed entirely. Manual content lives in root `manual.js` (editable like `translations.js`); renderer in `js/manual.js`; styles in `css/manual.css`.
 6. **LICENSE corrected.** Verified as **Unlicense / public domain**, not "MIT-style" as the previous snapshot claimed. About section reflects this.
-7. **Orientation hint (phones only).** New `js/orientation.js` + `css/orientation.css`. On phone-sized touch devices (coarse pointer + short side < 600), a full-screen tap-to-dismiss overlay appears at first load, once per browser session. Portrait shows "rotate for desktop view" and landscape shows "rotate for mobile view", each with a **2D** phone rotation in one continuous eased move toward the target orientation — no mid-leg pause, no 3D lean. Rotating the device while visible **dismisses** the hint; the message never flips to the opposite orientation. Under `prefers-reduced-motion: reduce`, the phone is static and upright with a direction-specific curved arrow above it (clockwise for portrait-first, counter-clockwise for landscape-first). Not shown on tablets or iPads. Dismissal key: `sessionStorage: depotCatalog.orientDismissed`.
+7. **Orientation hint (phones only).** New `js/orientation.js` + `css/orientation.css`. On phone-sized touch devices (coarse pointer + short side < 600), a full-screen tap-to-dismiss overlay appears at first load, once per browser session. Portrait shows "rotate for desktop view" and landscape shows "rotate for mobile view", each with a **2D** phone rotation in one continuous eased move toward the target orientation — no mid-leg pause, no 3D lean, **5-second duration per leg**. Rotating the device while visible **dismisses** the hint; the message never flips to the opposite orientation. Runs **regardless of the OS `prefers-reduced-motion` setting** — an explicit design decision, not an oversight. Not shown on tablets or iPads. Dismissal key: `sessionStorage: depotCatalog.orientDismissed`.
 8. **Mobile cell labels.** On phones (≤720px), list cells carry `data-label` attributes set from existing translation keys (`colName`, `colLoc`, `colCategory`, `amount`). A single CSS rule inside the existing `max-width:720px` block in `css/responsive.css` renders `content: attr(data-label) ": "` before each value, so stacked rows remain readable without column headers. Labels hide in inline edit mode via `.row:not(.editing) > [data-label]`. No emoji, no new translation keys, no desktop changes.
 
 ---
@@ -40,7 +40,7 @@
 
 ### `css/` — 14 files
 
-`base.css` · `layout.css` · `list.css` · `toolbar.css` · `modals.css` · `forms.css` · `footer.css` · `depot.css` · `shortcuts.css` · `manual.css` (90 lines) · **`orientation.css` (new)** · `a11y.css` · `pagination.css` · `responsive.css`
+`base.css` · `layout.css` · `list.css` · `toolbar.css` · `modals.css` · `forms.css` · `footer.css` · `depot.css` · `shortcuts.css` · `manual.css` (90 lines) · `orientation.css` (new — 2D phone rotation, 5s per leg; no reduced-motion branch) · `a11y.css` · `pagination.css` · `responsive.css`
 
 Link order in `index.html` (specificity is load-bearing): `shortcuts.css` → **`manual.css`** → `a11y.css`.
 
@@ -50,9 +50,9 @@ Previous 28 plus **`manual.js`** (405 lines) plus **`orientation.js`** (new).
 
 | File | Role |
 |---|---|
-| `namespace.js` | Creates `window.DC` and `DC.expected` — now **29 modules**. |
+| `namespace.js` | Creates `window.DC` and `DC.expected` — now **30 modules**. |
 | `constants.js` | `DC.const`: storage keys and limits. Includes the new page-size key. |
-| `utils.js` | `$()` + `DC.el` — **154-entry DOM ref table**, 0 dangling, 0 duplicates. |
+| `utils.js` | `$()` + `DC.el` — **158-entry DOM ref table**, 0 dangling, 0 duplicates. |
 | `state.js` | The single mutable `state` object; `syncItemsRef` re-points `state.items` at the active depot. |
 | `i18n.js` | `languagesValid`, `getLang`, `detectLang` (saved → device → `en`), `t()` with `{placeholder}` + `en` fallback, `setLang`. |
 | `announcer.js` | `announce(msg, assertive)` into `aria-live` regions. |
@@ -95,11 +95,11 @@ Also present: an empty, untracked `state/` directory at the repo root — leftov
   `translations → manual (content) → namespace → constants → utils → state → i18n → announcer → modals → store → backup → theme → favicon → input → validation → search → pagination → list → sort → items → inline-edit → category → csv → settings → depot → icon-picker → shortcuts → manual (renderer) → orientation → batch → bulk → app`
 - **Load-time aliasing** (`var x = DC.ns.x`) is the norm, with **call-time forward references** used where a module must reach a later one. Manual integration follows the same pattern: `list.js` loads before `js/manual.js`, so `applyStaticText()` uses `if (DC.manual && DC.manual.applyText) DC.manual.applyText();`.
 - **Two-layer state.** `state.depots[]` is the truth; `state.items` is a live alias of the active depot's array.
-- **One DOM ref table.** `DC.el` — **154 entries**, 0 dangling, 0 duplicates. Modules never re-query by id.
+- **One DOM ref table.** `DC.el` — **158 entries**, 0 dangling, 0 duplicates. Modules never re-query by id.
 - **One filter/sort pipeline.** `DC.search.getFilteredItems()`.
 - **One re-render entry point.** `DC.list.render()` = `applyStaticText()` + `renderList()`.
 - **Four pre-paint inline scripts** in `<head>`.
-- **Three guards:** translations (`appName` sentinel), `DC.expected` script manifest (now 29), storage-unavailable in-memory mode.
+- **Three guards:** translations (`appName` sentinel), `DC.expected` script manifest (now 30), storage-unavailable in-memory mode.
 - **Promise-based modals** for destructive flows.
 - **`textContent`, never `innerHTML`, for user data.** `innerHTML` only for clearing and trusted static markup.
 - **Zero inline event handlers.**
@@ -234,13 +234,13 @@ Supported block types: `p`, `steps`, `list`, `note`, `warning`, `shortcuts`, `ta
 
 **User manual** — `?` button opens a 12-section manual (Quick start, Items, Finding, Depots, Categories, Bulk, Saving, CSV, Settings, Shortcuts, Troubleshooting, About). Two-pane desktop, list-then-detail mobile. Accessible dialog with focus return, `aria-current`, `tabindex="-1"` heading focus, polite announcements. Content edited in `manual.js`; shortcuts are a section inside it. Missing/invalid content disables `?` with a localized tooltip and keeps the app usable.
 
-**Orientation hint (phones only)** — full-screen tap-to-dismiss overlay on phone-sized touch devices at first load. Portrait: "rotate for desktop view" with a **2D** phone animation in one continuous eased move toward landscape. Landscape: "rotate for mobile view" with the animation reversed, one continuous move toward portrait. Rotating the device while visible **dismisses** the overlay; the message never flips to the opposite orientation. Once per session via `sessionStorage: depotCatalog.orientDismissed`. Not shown on tablets/iPads. Under `prefers-reduced-motion: reduce`, the phone is static and upright with a direction-specific curved arrow above it (clockwise for portrait, counter-clockwise for landscape). Dismissible by tap, Enter, Space, Escape; Tab trapped; focus returns to search after dismissal.
+**Orientation hint (phones only)** — full-screen tap-to-dismiss overlay on phone-sized touch devices at first load. Portrait: "rotate for desktop view" with a **2D** phone animation in one continuous eased move toward landscape. Landscape: "rotate for mobile view" with the animation reversed, one continuous move toward portrait. Animation duration is **5 seconds per leg**, `ease-in-out`, `alternate`. Rotating the device while visible **dismisses** the overlay; the message never flips to the opposite orientation. Runs **regardless of the OS `prefers-reduced-motion` setting** — deliberate, not an oversight. Once per session via `sessionStorage: depotCatalog.orientDismissed`. Not shown on tablets/iPads. Dismissible by tap, Enter, Space, Escape; Tab trapped; focus returns to search after dismissal.
 
 **Mobile cell labels** — on phones (≤720px), each list row shows a muted inline label ("Product:", "Location:", "Category:", "Amount:") before its value, using existing translation keys via `data-label` and a `::before` rule. Labels hide in inline edit mode. Desktop layout unchanged.
 
 **Accessibility** — skip link, landmarks, `role="list"` rows, `aria-live` polite + assertive, `aria-invalid` on validated fields, `aria-labelledby`/`aria-describedby` throughout, Tab traps in every dialog, deterministic focus return, decorative emoji `aria-hidden`.
 
-**Resilience** — translations guard, script-manifest guard (29), storage-unavailable in-memory mode, `try/catch` on every preference write.
+**Resilience** — translations guard, script-manifest guard (30), storage-unavailable in-memory mode, `try/catch` on every preference write.
 
 ---
 
@@ -250,7 +250,7 @@ Supported block types: `p`, `steps`, `list`, `note`, `warning`, `shortcuts`, `ta
 2. **8 modules carry dead aliases from the auto-save refactor.** `items.js`, `depot.js`, `icon-picker.js`, `batch.js`, `bulk.js` still alias `persist` and `snapshotCurrentData`; `csv.js` and `inline-edit.js` still alias `snapshotCurrentData`. All now call `DC.store.save()`. `app.js` aliases `setLang` without using it. ~11 unused captured references. (Manual scope explicitly excluded cleanup.)
 3. **`chooseDepotIcon()` orphan.** `icon-picker.js` — documented but superseded; nothing calls it and it isn't exported.
 4. **Orphan translation keys.** `shortcutsTitle` and `ksClose` remain in `translations.js` but have no usages. Retained deliberately per the "do not edit existing translation content" constraint.
-5. **`DC.el` baseline discrepancy in the manual plan.** Plan predicted 144; Act measured **150** as the baseline; final **154**. Live verification at Act found 0 duplicates and 0 dangling — the measurement is trustworthy. Root cause of the 6-entry gap not investigated. Worth a 30-second check if it matters: `Object.keys(DC.el).filter(k => !document.getElementById(k)).length` should be 0.
+5. **`DC.el` count history.** Original context recorded 143. The manual plan predicted 144; Act measured **150** as the actual baseline. Manual work brought it to 154; orientation work brought it to **158** (current). Live verification at every Act found 0 duplicates and 0 dangling, so the current 158 is trustworthy. The original 143 was likely a stale reading — the root cause of the 143-vs-150 gap was never investigated. Worth a 30-second check if it matters again: `Object.keys(DC.el).filter(k => !document.getElementById(k)).length` should be 0.
 
 ---
 
@@ -288,8 +288,8 @@ Supported block types: `p`, `steps`, `list`, `note`, `warning`, `shortcuts`, `ta
 - When testing over HTTP on Windows, ensure `.js` is served as `text/javascript`. A misconfigured registry MIME entry causes Chromium to silently refuse to execute scripts — looks like phantom app errors.
 - `file://` and HTTP both need testing: CSS/JS load order is identical, but `fetch` restrictions differ.
 - Manual verification is by hand: focus return to `?`, mobile list-then-detail at ≤720px, `Object.keys(DC.el).length`, `DC.expected.length === 29`, bootstrap guard, and `file://` console cleanliness.
-- The orientation animation was iterated three times in one session: (1) targeting the SVG root failed because WebKit resolves `transform-origin` on SVG roots unreliably — fixed by wrapping the SVG in a `<div>` rotor; (2) `perspective()` was applied both on the parent and inside the keyframes, compounding the 3D tilt — fixed by keeping `perspective` on the parent only, then dropped entirely when the animation went 2D; (3) a `50%` keyframe forced the animation through 45°, producing a visible mid-leg pause — fixed by keeping only `0%` and `100%` keyframes with `ease-in-out`. The arrow SVG's CCW path also needed a sweep-flag correction (`1` → `0`) because reversed endpoints flip the bulge direction.
-- Orientation hint real-device verification (iOS Reduce Motion toggle + perceived 2D rotation smoothness) is the only item that cannot be checked from a Windows headless environment.
+- The orientation animation was iterated four times in one session: (1) targeting the SVG root failed because WebKit resolves `transform-origin` on SVG roots unreliably — fixed by wrapping the SVG in a `<div>` rotor; (2) `perspective()` was applied both on the parent and inside the keyframes, compounding the 3D tilt — fixed by keeping `perspective` on the parent only, then dropped entirely when the animation went 2D; (3) a `50%` keyframe forced the animation through 45°, producing a visible mid-leg pause — fixed by keeping only `0%` and `100%` keyframes with `ease-in-out`; (4) a `prefers-reduced-motion` static-phone-plus-framing-arrows branch was built, iterated three times (single-arc → two-arc with marker arrowhead → arrow removal), and finally **deleted entirely** in favor of letting the animation run at 5s regardless of the OS setting. The arrow SVG, the `#orient-arrowhead` marker, and every `.orient-phone-arrows` rule are gone from `index.html` and `css/orientation.css`.
+- Orientation hint real-device verification (perceived 2D rotation smoothness at 5s, phone proportions) is the only item that cannot be checked from a Windows headless environment. The `prefers-reduced-motion` OS toggle no longer affects the overlay, so iOS Reduce Motion testing is no longer part of the orientation checklist.
 - Mobile cell labels: headless viewport resize covers everything structural (media query activation, attribute presence, edit-mode suppression, language-switch re-localization, overflow at 360px). Real-device gap: iOS VoiceOver double-announcement on the Amount cell (the `.sr-only` span and the new `::before` could both fire). Manual iPhone check settles it.
 
 ---
