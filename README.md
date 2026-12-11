@@ -39,7 +39,7 @@ The scripts are plain `<script src>` files (no ES modules, no bundler) so the ap
 - **In-app manual**: the header **?** button, or pressing **?**, opens a full manual — a contents list and 12 sections covering search, adding, editing, bulk actions, sorting, depots, CSV, saving and recovery, settings, the keyboard shortcuts and about. The old keyboard-shortcut cheat sheet is now the **Keyboard shortcuts** section, so there is only one copy of those texts. On phones the manual shows the contents first and then one section at a time with a **Back** button. The manual text lives in `manual.js` (see below); if that file is missing or invalid the app keeps working and the ? button reports that the manual is unavailable.
 - **Orientation hint**: On phone-sized touch devices, a tap-to-dismiss orientation hint appears once per browser session; it does not appear on tablets or iPads, which already render the desktop layout.
 - **Privacy**: all prompts are custom in-app modals; footer shows "All data is stored locally on your device."
-- **Responsive**: desktop and mobile; dark mode follows OS setting
+- **Responsive**: desktop and mobile; dark mode follows OS setting. On mobile (≤720px), list cells show a muted inline label (Name, Location, Category, Amount) before each value, using the existing translation keys.
 
 ## Usage
 

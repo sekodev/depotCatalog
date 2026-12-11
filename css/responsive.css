@@ -32,6 +32,12 @@
   .row .category{grid-area:cat}
   .row .check{grid-area:check}
   .row .actions{grid-area:actions;flex-direction:column;align-self:center}
+  #listBody .row:not(.editing) > [data-label]::before{
+    content:attr(data-label) ": ";
+    color:var(--muted);
+    font-weight:400;
+    font-size:.75rem;
+  }
   .toolbar{gap:.7rem}
   .toolbar .group-export{flex-direction:column;align-items:stretch}
   .toolbar .group-export .btn{width:100%}

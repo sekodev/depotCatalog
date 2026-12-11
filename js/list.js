@@ -82,6 +82,14 @@ function applyStaticText(){
   el.pagination.setAttribute('aria-label', t('paginationAria')); // Fix (Phase 3): nav keeps its label even while hidden (renderPagination refreshes it when shown)
   el.lblAmount.textContent = t('amount'); // Fix (Phase 4): Amount label + column header
   el.colAmount.textContent = t('amount');
+  /* Mobile labels: refresh existing normal rows in place. */
+  el.listBody.querySelectorAll('.row:not(.editing) > [data-label]').forEach(function(cell){
+    var key = cell.classList.contains('name') ? 'colName'
+      : cell.classList.contains('loc') ? 'colLoc'
+      : cell.classList.contains('category') ? 'colCategory'
+      : 'amount';
+    cell.setAttribute('data-label', t(key));
+  });
   el.lblCategory.textContent = t('category'); // Fix (category): Add-form field label
   el.selectAll.setAttribute('aria-label', t('selectAllAria')); // Fix (batch select)
   /* Fix (bulk edit): modal field labels — each label names BOTH its checkbox (for=)
@@ -113,9 +121,10 @@ function applyStaticText(){
   DC.settings.applySettingsText(); // Fix (settings): labels + options for the settings modal
   DC.category.refreshCategorySelects(); // Fix (category dropdown): re-localize + re-derive the option lists
 }
-function makeCell(text, cls){
+function makeCell(text, cls, labelKey){
   var d = document.createElement('div');
   d.className = cls;
+  if (labelKey) d.setAttribute('data-label', t(labelKey));
   d.textContent = text; // textContent => XSS-safe
   return d;
 }
@@ -180,15 +189,16 @@ function renderList(){
     row.setAttribute('role', 'listitem'); // a11y: list semantics (see #listBody comment)
     row.setAttribute('data-id', String(it.id)); // a11y: enables focus return after inline save/cancel
     row.appendChild(makeCheckCell(it)); // Fix (batch select): leading checkbox
-    row.appendChild(makeCell(it.name, 'name'));
+    row.appendChild(makeCell(it.name, 'name', 'colName'));
     // Fix (dash for empty location): display-only placeholder; storage keeps ''
-    row.appendChild(makeCell(it.location || '-', 'loc'));
+    row.appendChild(makeCell(it.location || '-', 'loc', 'colLoc'));
     // Fix (field order): Category cell now precedes Amount. Empty category shows "-"
     // (display only; the stored value stays ''). Same rule as an empty Location.
-    row.appendChild(makeCell(it.category || '-', 'category'));
+    row.appendChild(makeCell(it.category || '-', 'category', 'colCategory'));
     // Fix (Phase 4): Amount cell with sr-only prefix so SR users hear "Amount: 3"
     var amtCell = document.createElement('div');
     amtCell.className = 'amount';
+    amtCell.setAttribute('data-label', t('amount'));
     var amtLbl = document.createElement('span');
     amtLbl.className = 'sr-only';
     amtLbl.textContent = t('amount') + ': ';
