@@ -91,6 +91,7 @@
 <link rel="stylesheet" href="css/depot.css">
 <link rel="stylesheet" href="css/shortcuts.css">
 <link rel="stylesheet" href="css/manual.css">
+<link rel="stylesheet" href="css/orientation.css">
 <link rel="stylesheet" href="css/a11y.css">
 <link rel="stylesheet" href="css/pagination.css">
 <link rel="stylesheet" href="css/responsive.css">
@@ -310,6 +311,20 @@
   </div>
 </div>
 
+<!-- Phone-only first-load orientation hint. Detection and behaviour:
+     js/orientation.js. Styles: css/orientation.css. It is hidden by default, so
+     browsers without JavaScript never see a blocking overlay. -->
+<div id="orientOverlay" class="orient-overlay" role="dialog" aria-modal="true" aria-labelledby="orientTitle" tabindex="-1" hidden>
+  <div id="orientPhoneWrap" class="orient-phone-wrap" aria-hidden="true">
+    <svg class="orient-phone" viewBox="0 0 64 116" focusable="false">
+      <rect x="14" y="3" width="36" height="110" rx="8" fill="none" stroke="currentColor" stroke-width="3"></rect>
+      <line x1="26" y1="104" x2="38" y2="104" stroke="currentColor" stroke-width="3" stroke-linecap="round"></line>
+    </svg>
+  </div>
+  <h2 id="orientTitle" class="orient-title"></h2>
+  <p id="orientHint" class="orient-hint"></p>
+</div>
+
 <!-- Confirmation modal -->
 <div class="overlay hidden" id="overlay">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalText">
@@ -524,6 +539,7 @@
 <script src="js/icon-picker.js"></script>
 <script src="js/shortcuts.js"></script>
 <script src="js/manual.js"></script>
+<script src="js/orientation.js"></script>
 <script src="js/batch.js"></script>
 <script src="js/bulk.js"></script>
 <script src="js/app.js"></script>

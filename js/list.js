@@ -105,6 +105,9 @@ function applyStaticText(){
      re-renders the manual when it is open. Guarded because list.js loads before
      manual.js (this runs again on every later render, including language switches). */
   if (DC.manual && DC.manual.applyText) DC.manual.applyText();
+  /* Fix (orientation hint): guarded because list.js loads before orientation.js;
+     this re-localizes the hint if a language switch happens while it is visible. */
+  if (DC.orientation && DC.orientation.refreshText) DC.orientation.refreshText();
   el.hintAddJump.textContent = t('hintAddJump');
   el.hintAddJump.classList.toggle('hidden', !hasDepot);
   DC.settings.applySettingsText(); // Fix (settings): labels + options for the settings modal

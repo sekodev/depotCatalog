@@ -2,7 +2,7 @@
 
 **Repo:** `c:\Users\serka\Documents\Projects\depotCatalog` · branch `main`
 **Last updated:** after recovery + page-size + English-default + README truth pass + user manual
-**Size:** 45 tracked files (29 JS + 13 CSS + `index.html` + `translations.js` + `manual.js` + `README.md` + assets + meta)
+**Size:** 47 tracked files (30 JS + 14 CSS + `index.html` + `translations.js` + `manual.js` + `README.md` + assets + meta)
 **Only in-repo spec:** `README.md` (kept current) and this file.
 
 > **How to use this file:** when starting a new chat, paste this document first and ask the model to (a) read the actual project files, (b) confirm or correct each claim below, (c) report any drift before proposing changes.
@@ -17,6 +17,7 @@
 4. **Recovery UI.** `DC.backup.listSnapshots` + `DC.backup.restoreSnapshot`. Settings → Recover opens a modal listing snapshots, confirms before replacing data, saves a pre-restore snapshot. `normalizeSnapshots()` now repairs `amount` alongside `category`, so old snapshots restore safely.
 5. **User manual.** `?` button opens a 12-section manual. **Shortcuts are now one section inside it.** Old shortcuts modal removed entirely. Manual content lives in root `manual.js` (editable like `translations.js`); renderer in `js/manual.js`; styles in `css/manual.css`.
 6. **LICENSE corrected.** Verified as **Unlicense / public domain**, not "MIT-style" as the previous snapshot claimed. About section reflects this.
+7. **Orientation hint (phones only).** New `js/orientation.js` + `css/orientation.css`. On phone-sized touch devices (coarse pointer + short side < 600), a full-screen tap-to-dismiss overlay appears at first load, once per browser session. Portrait shows "rotate for desktop view" and landscape shows "rotate for mobile view", each with a rotating-phone animation toward the target orientation. Not shown on tablets or iPads (they already render the desktop layout). Dismissal key: `sessionStorage: depotCatalog.orientDismissed`. Reduced-motion respected.
 
 ---
 
@@ -36,15 +37,15 @@
 | `LICENSE` | — | Unlicense (public domain). |
 | `DEPOT_CATALOG_CONTEXT.md` | — | This file. |
 
-### `css/` — 13 files
+### `css/` — 14 files
 
-`base.css` · `layout.css` · `list.css` · `toolbar.css` · `modals.css` · `forms.css` · `footer.css` · `depot.css` · `shortcuts.css` · **`manual.css` (new, 90 lines)** · `a11y.css` · `pagination.css` · `responsive.css`
+`base.css` · `layout.css` · `list.css` · `toolbar.css` · `modals.css` · `forms.css` · `footer.css` · `depot.css` · `shortcuts.css` · `manual.css` (90 lines) · **`orientation.css` (new)** · `a11y.css` · `pagination.css` · `responsive.css`
 
 Link order in `index.html` (specificity is load-bearing): `shortcuts.css` → **`manual.css`** → `a11y.css`.
 
-### `js/` — 29 classic scripts
+### `js/` — 30 classic scripts
 
-Previous 28 plus **`manual.js` (new, 405 lines)**.
+Previous 28 plus **`manual.js`** (405 lines) plus **`orientation.js`** (new).
 
 | File | Role |
 |---|---|
@@ -74,6 +75,7 @@ Previous 28 plus **`manual.js` (new, 405 lines)**.
 | `icon-picker.js` | 20-emoji grid, pending vs. applied, Save/Cancel, arrow-key nav, focus trap. |
 | `shortcuts.js` | **Refactored: now only `DC.shortcuts.renderInto(container)`.** Cheat-sheet definitions preserved; `openShortcuts`/`closeShortcuts` removed. |
 | **`manual.js`** | **New.** `DC.manual` — validation, language resolution, rendering, responsive navigation, dialog behavior, accessibility. |
+| **`orientation.js`** | **New.** `DC.orientation` — phone detection, session-only dismissal via `sessionStorage`, overlay lifecycle, localization, temporary listener cleanup, keyboard/focus handling. |
 | `batch.js` | Page-scoped multi-select, select-all tri-state, delete-selected. |
 | `bulk.js` | Three-step bulk edit; `mergeDuplicates()` (lowest id kept, amounts summed). |
 | `app.js` | All event wiring + `init()`. `?` button → `DC.manual.open()`; `?` key → `DC.manual.open('shortcuts')`; Escape → manual close. |
@@ -89,7 +91,7 @@ Also present: an empty, untracked `state/` directory at the repo root — leftov
 **Consequences that shape the code:**
 
 - **Load order is the dependency graph.** `index.html` sets it explicitly:
-  `translations → manual (content) → namespace → constants → utils → state → i18n → announcer → modals → store → backup → theme → favicon → input → validation → search → pagination → list → sort → items → inline-edit → category → csv → settings → depot → icon-picker → shortcuts → manual (renderer) → batch → bulk → app`
+  `translations → manual (content) → namespace → constants → utils → state → i18n → announcer → modals → store → backup → theme → favicon → input → validation → search → pagination → list → sort → items → inline-edit → category → csv → settings → depot → icon-picker → shortcuts → manual (renderer) → orientation → batch → bulk → app`
 - **Load-time aliasing** (`var x = DC.ns.x`) is the norm, with **call-time forward references** used where a module must reach a later one. Manual integration follows the same pattern: `list.js` loads before `js/manual.js`, so `applyStaticText()` uses `if (DC.manual && DC.manual.applyText) DC.manual.applyText();`.
 - **Two-layer state.** `state.depots[]` is the truth; `state.items` is a live alias of the active depot's array.
 - **One DOM ref table.** `DC.el` — **154 entries**, 0 dangling, 0 duplicates. Modules never re-query by id.
@@ -101,7 +103,7 @@ Also present: an empty, untracked `state/` directory at the repo root — leftov
 - **`textContent`, never `innerHTML`, for user data.** `innerHTML` only for clearing and trusted static markup.
 - **Zero inline event handlers.**
 
-**Startup sequence** (`app.js:init`): validate translations → `checkStorage` → `detectLang` → apply font/icon scale → `loadState` (v2 → legacy → fresh) → assign state → `syncItemsRef` → write migrated state + snapshot → create default depot + persist if none → `bindEvents` → `applyTheme` → `render` → `applyFavicon` → focus search.
+**Startup sequence** (`app.js:init`): validate translations → `checkStorage` → `detectLang` → apply font/icon scale → `loadState` (v2 → legacy → fresh) → assign state → `syncItemsRef` → write migrated state + snapshot → create default depot + persist if none → `bindEvents` → `applyTheme` → `DC.orientation.init()` → `render` → `applyFavicon` → focus search (skipped when the orientation overlay is visible).
 
 **Manual-specific conventions:**
 
@@ -148,6 +150,14 @@ Transient (never persisted): `filter`, `sort`, `selectedIds`, `editingId`, `page
 | **`depotCatalog.pageSize`** | `'5'\|'10'\|'15'\|'20'` | page-size change handler | validated on `init`, defaults to 5 |
 
 Notes: `autoSave` is still declared locally in `store.js`, `snaps` locally in `backup.js`, and the new `pageSize` is in `constants.js`. Preference writes are `try/catch`-swallowed. `readAutoSave` repairs invalid values to `'1'`.
+
+### `sessionStorage` key — 1 total
+
+| Key | Value | Written by | Read by |
+|---|---|---|---|
+| `depotCatalog.orientDismissed` | `'1'` | `DC.orientation.dismiss()` | `DC.orientation.init()` at load |
+
+Per-tab, per-session only. Not persisted across tab close or browser restart. Wrapped in `try/catch`; blocked storage is treated as "not dismissed" and the overlay shows on each load without error.
 
 ### Migration
 
@@ -222,6 +232,8 @@ Supported block types: `p`, `steps`, `list`, `note`, `warning`, `shortcuts`, `ta
 **Backup/transfer** — CSV export with warning modal, sanitized filename, BOM, icon metadata; CSV import with full skip/default summary, confirm, dismissible report.
 
 **User manual** — `?` button opens a 12-section manual (Quick start, Items, Finding, Depots, Categories, Bulk, Saving, CSV, Settings, Shortcuts, Troubleshooting, About). Two-pane desktop, list-then-detail mobile. Accessible dialog with focus return, `aria-current`, `tabindex="-1"` heading focus, polite announcements. Content edited in `manual.js`; shortcuts are a section inside it. Missing/invalid content disables `?` with a localized tooltip and keeps the app usable.
+
+**Orientation hint (phones only)** — full-screen tap-to-dismiss overlay on phone-sized touch devices at first load. Portrait: "rotate for desktop view" with animation toward landscape. Landscape: "rotate for mobile view" with animation toward portrait. Rotating while visible updates text and animation direction in place. Once per session via `sessionStorage: depotCatalog.orientDismissed`. Not shown on tablets/iPads. Reduced-motion respected (text shows, no animation). Dismissible by tap, Enter, Space, Escape; Tab trapped; focus returns to search after dismissal.
 
 **Accessibility** — skip link, landmarks, `role="list"` rows, `aria-live` polite + assertive, `aria-invalid` on validated fields, `aria-labelledby`/`aria-describedby` throughout, Tab traps in every dialog, deterministic focus return, decorative emoji `aria-hidden`.
 

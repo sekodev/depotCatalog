@@ -20,6 +20,8 @@ var el = {};
  'btnTheme','depotSelect','depotSelectName','depotMenu','modalInput',
  'toolbar','searchWrap','saveIndicator','saveIndText','skipLink',
  'btnShortcuts','manualOverlay','manualTitle','manualContents','manualNav','manualSectionTitle','manualContent','manualBack','manualClose','hintAddJump',
+ /* Fix (orientation hint): phone-only first-load overlay */
+ 'orientOverlay','orientTitle','orientHint','orientPhoneWrap',
  'srAnnouncer','srAnnouncerAssertive','stockListTitle','lblImportFile',
  'inpAmount','lblAmount','amountError','colAmount','selectAll','btnDelSelected','delSelCount','editSelCount',
  /* Fix (bulk edit): three-step bulk edit modal elements */

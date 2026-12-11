@@ -351,7 +351,12 @@ window.DEPOT_LANGUAGES = [
       manualSectionNavLabel: "Manual sections",
       manualSectionAnnouncement: "Section: {section}.",
       manualEmpty: "This section has no content yet.",
-      manualUnavailable: "User manual unavailable: manual.js is missing or invalid."
+      manualUnavailable: "User manual unavailable: manual.js is missing or invalid.",
+      /* Fix (orientation hint): phone-only first-load overlay */
+      orientPortraitTitle: "Rotate your device for desktop view",
+      orientLandscapeTitle: "Rotate your device for mobile view",
+      orientHint: "Tap anywhere to continue",
+      orientAriaLabel: "Orientation hint"
     }
   },
   /* ------------------ TÜRKÇE ------------------ */
@@ -669,7 +674,12 @@ window.DEPOT_LANGUAGES = [
       manualSectionNavLabel: "Kılavuz bölümleri",
       manualSectionAnnouncement: "Bölüm: {section}.",
       manualEmpty: "Bu bölümde henüz içerik yok.",
-      manualUnavailable: "Kullanım kılavuzu kullanılamıyor: manual.js eksik veya geçersiz."
+      manualUnavailable: "Kullanım kılavuzu kullanılamıyor: manual.js eksik veya geçersiz.",
+      /* Fix (orientation hint): yalnızca telefonlarda ilk açılış ipucu */
+      orientPortraitTitle: "Masaüstü görünüm için cihazınızı döndürün",
+      orientLandscapeTitle: "Mobil görünüm için cihazınızı döndürün",
+      orientHint: "Devam etmek için herhangi bir yere dokunun",
+      orientAriaLabel: "Ekran yönü ipucu"
     }
   }
 

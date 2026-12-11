@@ -1,0 +1,33 @@
+/* ---------- Phone-only first-load orientation hint ---------- */
+.orient-overlay{
+  position:fixed;inset:0;z-index:210;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1.25rem;padding:calc(env(safe-area-inset-top,0px) + 2rem) 1.25rem calc(env(safe-area-inset-bottom,0px) + 2rem);
+  background:#000;color:#fff;text-align:center;cursor:pointer;
+  opacity:0;transition:opacity .15s ease;
+  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+/* The explicit rule wins over .orient-overlay's display:flex while hidden. */
+.orient-overlay[hidden]{display:none}
+.orient-overlay.orient-visible{opacity:1}
+.orient-phone-wrap{display:flex;align-items:center;justify-content:center;min-height:7.25rem}
+.orient-phone{display:block;width:4.5rem;height:7.25rem;color:#fff;transform-origin:center}
+.orient-to-landscape .orient-phone{animation:orientRotate 2s ease-in-out infinite alternate}
+.orient-to-portrait .orient-phone{animation:orientRotate 2s ease-in-out infinite alternate-reverse}
+@keyframes orientRotate{
+  0%,20%{transform:rotate(0deg)}
+  80%,100%{transform:rotate(90deg)}
+}
+.orient-title{
+  max-width:22rem;margin:0;font-size:clamp(1.4rem,5.5vw,2rem);
+  font-weight:700;line-height:1.25;
+}
+.orient-hint{max-width:20rem;margin:0;font-size:1rem;line-height:1.45;opacity:.7}
+
+/* Skip link / dialogs remain beneath the overlay; this lock prevents background scroll. */
+body.orient-scroll-lock{overflow:hidden}
+
+@media (prefers-reduced-motion: reduce){
+  .orient-phone{animation:none!important}
+}

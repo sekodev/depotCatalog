@@ -505,9 +505,14 @@ function init(){
   }
   bindEvents();
   applyTheme(currentTheme()); // sync switch state with the active theme
+  /* Fix (orientation hint): the phone-only hint takes focus first. */
+  DC.orientation.init();
   render();
   applyFavicon(); // Fix (depot icon picker): favicon from the active depot's emoji on load
-  try { el.inpSearch.focus(); } catch(e){} // start typing a search right away
+  /* Do not steal focus from the first-load hint; normal loads still focus search. */
+  if (!DC.orientation.isVisible()){
+    try { el.inpSearch.focus(); } catch(e){} // start typing a search right away
+  }
 }
 init();
 })();
