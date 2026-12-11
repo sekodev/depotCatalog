@@ -16,6 +16,7 @@ var visible = false;
 var dismissing = false;
 var dismissed = false;
 var fadeTimer = null;
+var shownOrientation = null;
 
 /* ================= Detection ================= */
 
@@ -28,7 +29,10 @@ function isPhoneLike(){
   } catch(e){ return false; }
 }
 function currentOrientation(){
-  return window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
+  if (!window.matchMedia) return 'portrait';
+  return window.matchMedia('(orientation: portrait)').matches
+    ? 'portrait'
+    : 'landscape';
 }
 function wasDismissed(){
   try { return sessionStorage.getItem(SESSION_KEY) !== null; }
@@ -43,15 +47,12 @@ function rememberDismissed(){
 
 function refreshText(){
   if (!visible || dismissing) return;
-  if (!el.orientOverlay || !el.orientTitle || !el.orientHint || !el.orientPhoneWrap) return;
-  var orientation = currentOrientation();
-  el.orientTitle.textContent = t(orientation === 'landscape'
+  if (!el.orientOverlay || !el.orientTitle || !el.orientHint) return;
+  el.orientTitle.textContent = t(shownOrientation === 'landscape'
     ? 'orientLandscapeTitle'
     : 'orientPortraitTitle');
   el.orientHint.textContent = t('orientHint');
   el.orientOverlay.setAttribute('aria-label', t('orientAriaLabel'));
-  el.orientPhoneWrap.classList.toggle('orient-to-landscape', orientation === 'landscape');
-  el.orientPhoneWrap.classList.toggle('orient-to-portrait', orientation === 'portrait');
 }
 
 /* ================= Focus / listeners ================= */
@@ -83,7 +84,8 @@ function onKeydown(ev){
   }
 }
 function onViewportChange(){
-  if (visible) refreshText();
+  if (!visible) return;
+  if (currentOrientation() !== shownOrientation) dismiss();
 }
 function bindTemporaryListeners(){
   el.orientOverlay.addEventListener('click', onOverlayClick);
@@ -108,10 +110,16 @@ function show(){
   }
   clearTimeout(fadeTimer);
   fadeTimer = null;
+
+  var o = currentOrientation();
+  shownOrientation = o;
+
   visible = true;
   dismissing = false;
   el.orientOverlay.hidden = false;
   refreshText();
+  el.orientPhoneWrap.classList.remove('orient-to-landscape', 'orient-to-portrait');
+  el.orientPhoneWrap.classList.add(o === 'portrait' ? 'orient-to-landscape' : 'orient-to-portrait');
   document.body.classList.add('orient-scroll-lock');
   bindTemporaryListeners();
   focusOverlay();
@@ -132,6 +140,7 @@ function finalizeDismiss(){
   if (el.orientPhoneWrap){
     el.orientPhoneWrap.classList.remove('orient-to-landscape', 'orient-to-portrait');
   }
+  shownOrientation = null;
   visible = false;
   dismissing = false;
   fadeTimer = null;

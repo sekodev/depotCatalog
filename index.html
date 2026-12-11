@@ -316,10 +316,23 @@
      browsers without JavaScript never see a blocking overlay. -->
 <div id="orientOverlay" class="orient-overlay" role="dialog" aria-modal="true" aria-labelledby="orientTitle" tabindex="-1" hidden>
   <div id="orientPhoneWrap" class="orient-phone-wrap" aria-hidden="true">
-    <svg class="orient-phone" viewBox="0 0 64 116" focusable="false">
-      <rect x="14" y="3" width="36" height="110" rx="8" fill="none" stroke="currentColor" stroke-width="3"></rect>
-      <line x1="26" y1="104" x2="38" y2="104" stroke="currentColor" stroke-width="3" stroke-linecap="round"></line>
-    </svg>
+    <div class="orient-phone-rotor">
+      <svg class="orient-phone" viewBox="0 0 120 240" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <!-- body -->
+        <rect x="10" y="8" width="100" height="224" rx="18" stroke="currentColor" stroke-width="3"/>
+        <!-- screen inset -->
+        <rect x="17" y="15" width="86" height="210" rx="12" stroke="currentColor" stroke-width="1.5" opacity="0.35"/>
+        <!-- notch -->
+        <rect x="46" y="19" width="28" height="6" rx="3" fill="currentColor" opacity="0.75"/>
+        <!-- home indicator -->
+        <line x1="44" y1="220" x2="76" y2="220" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+        <!-- power button (right) -->
+        <rect x="110" y="72" width="3" height="32" rx="1.5" fill="currentColor" opacity="0.6"/>
+        <!-- volume buttons (left) -->
+        <rect x="7" y="62" width="3" height="20" rx="1.5" fill="currentColor" opacity="0.6"/>
+        <rect x="7" y="90" width="3" height="20" rx="1.5" fill="currentColor" opacity="0.6"/>
+      </svg>
+    </div>
   </div>
   <h2 id="orientTitle" class="orient-title"></h2>
   <p id="orientHint" class="orient-hint"></p>
