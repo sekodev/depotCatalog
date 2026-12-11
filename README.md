@@ -7,9 +7,10 @@ A dependency-free static web app (plain HTML/CSS/JS, **no build step**) for cata
 | Path | Purpose |
 |---|---|
 | `index.html` | Page structure: head, markup, the three pre-paint scripts (favicon / theme / scales) and the bootstrap guard |
-| `css/` | 12 stylesheets, linked in the original source order: `base`, `layout`, `list`, `toolbar`, `modals`, `forms`, `footer`, `depot`, `shortcuts`, `a11y`, `pagination`, `responsive` |
-| `js/` | 28 classic scripts sharing one `DC` namespace: `namespace`, `constants`, `utils`, `state`, `i18n`, `announcer`, `modals`, `store`, `backup`, `theme`, `favicon`, `input`, `validation`, `search`, `pagination`, `list`, `sort`, `items`, `inline-edit`, `category`, `csv`, `settings`, `depot`, `icon-picker`, `shortcuts`, `batch`, `bulk`, `app` |
+| `css/` | 13 stylesheets, linked in the original source order: `base`, `layout`, `list`, `toolbar`, `modals`, `forms`, `footer`, `depot`, `shortcuts`, `manual`, `a11y`, `pagination`, `responsive` |
+| `js/` | 29 classic scripts sharing one `DC` namespace: `namespace`, `constants`, `utils`, `state`, `i18n`, `announcer`, `modals`, `store`, `backup`, `theme`, `favicon`, `input`, `validation`, `search`, `pagination`, `list`, `sort`, `items`, `inline-edit`, `category`, `csv`, `settings`, `depot`, `icon-picker`, `shortcuts`, `manual`, `batch`, `bulk`, `app` |
 | `translations.js` | **All user-facing texts** (Turkish + English). Editable by non-technical users — see below |
+| `manual.js` | **All in-app manual texts** (Turkish + English), as plain data — see below |
 | `assets/icon.png` | Fallback app icon (the dynamic emoji favicon replaces it when a depot icon is set) |
 
 The scripts are plain `<script src>` files (no ES modules, no bundler) so the app keeps working both from `file://` and from GitHub Pages. `js/namespace.js` creates `window.DC` and the `DC.expected` manifest that the bootstrap guard checks.
@@ -35,6 +36,7 @@ The scripts are plain `<script src>` files (no ES modules, no bundler) so the ap
 - **Maintenance**: **Settings → Clear backup history** deletes all snapshots without changing catalog data, depot icons, or preferences, and without creating a replacement snapshot. **Settings → Clear all data** asks for confirmation, resets the catalog to one empty default depot, removes depot icons and all snapshots, and persists the cleared state without writing a snapshot; language, theme, and font/icon-size preferences are kept
 - **i18n**: English is the default and fallback. Turkish is selected by a saved Turkish preference or, when no preference is saved, by Turkish device-language detection; other cases fall back to English, as do missing translation strings. Switch language inside the settings dialog
 - **Settings** (⚙️ gear, right of the theme toggle): choose the language, the base **font size** (Small 90% / Normal 100% / Large 115% / Extra Large 130%) and the **icon size** (same four steps, applied to row actions, toolbar arrows, pagination arrows, theme and gear icons — not to the depot icon, which follows the title size); each change applies live, is announced to screen readers and is remembered in `localStorage` (`depotCatalog.lang` / `depotCatalog.fontScale` / `depotCatalog.iconScale`, applied before first paint to avoid a flash). The same dialog contains the auto-save toggle and the recovery/maintenance actions; **Reset to defaults** asks for confirmation, flushes pending changes first, restores the device-detected language using the same English/Turkish rule, returns font and icon sizes to Normal, and turns auto-save ON
+- **In-app manual**: the header **?** button, or pressing **?**, opens a full manual — a contents list and 12 sections covering search, adding, editing, bulk actions, sorting, depots, CSV, saving and recovery, settings, the keyboard shortcuts and about. The old keyboard-shortcut cheat sheet is now the **Keyboard shortcuts** section, so there is only one copy of those texts. On phones the manual shows the contents first and then one section at a time with a **Back** button. The manual text lives in `manual.js` (see below); if that file is missing or invalid the app keeps working and the ? button reports that the manual is unavailable.
 - **Privacy**: all prompts are custom in-app modals; footer shows "All data is stored locally on your device."
 - **Responsive**: desktop and mobile; dark mode follows OS setting
 
@@ -90,6 +92,10 @@ Open `translations.js` in any text editor. Each language is one block:
 - The file must remain valid JavaScript. If it is broken or missing, the app shows
   `Translation file missing or invalid.` and stops (this error message is intentionally
   hardcoded in English).
+
+## Editing the user manual (manual.js)
+
+The manual opened by **?** is plain data in `manual.js` in the project root: one block per language, each holding a list of named sections built from a few simple block types (`p`, `steps`, `list`, `note`, `warning`, `table`, `shortcuts`). English must stay first and must keep its `quickStart` section, and the section `id`s must be identical in every language because the **?** key opens the `shortcuts` section by id. The comment block at the top of the file documents the whole format. If `manual.js` is missing or invalid, the app keeps working, the ? button is disabled, and its label comes from the `manualUnavailable` string in `translations.js`.
 
 ## Deploy to GitHub Pages
 

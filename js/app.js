@@ -30,7 +30,6 @@ var closeDepotMenu = DC.depot.closeDepotMenu;
 var closeIconPicker = DC.icons.closeIconPicker;
 var closeRecovery = DC.settings.closeRecovery;
 var closeSettings = DC.settings.closeSettings;
-var closeShortcuts = DC.shortcuts.closeShortcuts;
 var countSelection = DC.batch.countSelection;
 var currentTheme = DC.theme.currentTheme;
 var cycleSort = DC.sort.cycleSort;
@@ -52,6 +51,9 @@ var hideSuggestions = DC.input.hideSuggestions;
 var iconPickerKeydown = DC.icons.iconPickerKeydown;
 var languagesValid = DC.i18n.languagesValid;
 var loadState = DC.store.loadState;
+var manualClose = DC.manual.close;                          // Fix (user manual)
+var manualIsOpen = DC.manual.isOpen;                        // Fix (user manual)
+var manualOpen = DC.manual.open;                            // Fix (user manual)
 var onAutoSaveToggle = DC.settings.onAutoSaveToggle;         // Fix (auto-save)
 var onClearAllData = DC.settings.onClearAllData;             // Fix (clear actions)
 var onClearBackupHistory = DC.settings.onClearBackupHistory; // Fix (clear actions)
@@ -64,7 +66,6 @@ var openDepotMenu = DC.depot.openDepotMenu;
 var openIconPicker = DC.icons.openIconPicker;
 var openRecovery = DC.settings.openRecovery;
 var openSettings = DC.settings.openSettings;
-var openShortcuts = DC.shortcuts.openShortcuts;
 var persist = DC.store.persist;
 var readScale = DC.settings.readScale;
 var recoveryTabTrap = DC.settings.recoveryTabTrap;
@@ -201,20 +202,23 @@ function bindEvents(){
     toggleTheme();
     applyStaticText(); // refresh aria-checked + labels
   });
-  el.btnShortcuts.addEventListener('click', openShortcuts);
-  el.ksClose.addEventListener('click', closeShortcuts);
-  el.ksOverlay.addEventListener('click', function(ev){
-    if (ev.target === el.ksOverlay) closeShortcuts();
+  /* Fix (user manual): the header "?" button opens the in-app manual. Its Shortcuts
+     section is the old cheat sheet, rendered by js/shortcuts.js. */
+  el.btnShortcuts.addEventListener('click', function(){ manualOpen(); });
+  el.manualClose.addEventListener('click', function(){ manualClose(); });
+  el.manualOverlay.addEventListener('click', function(ev){
+    if (ev.target === el.manualOverlay) manualClose(); // backdrop click closes
   });
-  // Fix: Tab focus trap for the cheat-sheet modal, mirroring #overlay (audit #3)
-  el.ksOverlay.addEventListener('keydown', function(ev){
+  /* Fix (user manual): Tab focus trap, mirroring #overlay (audit #3). The section
+     buttons are created by js/manual.js, so the focusables are queried at event time. */
+  el.manualOverlay.addEventListener('keydown', function(ev){
     if (ev.key !== 'Tab') return;
-    var focusables = el.ksOverlay.querySelectorAll('button:not([disabled]):not(.hidden)');
+    var focusables = el.manualOverlay.querySelectorAll('button:not([disabled]):not(.hidden)');
     if (!focusables.length) return;
     var first = focusables[0];
     var last = focusables[focusables.length - 1];
     if (ev.shiftKey){
-      if (document.activeElement === first || document.activeElement === el.ksOverlay){
+      if (document.activeElement === first || document.activeElement === el.manualOverlay){
         ev.preventDefault(); last.focus();
       }
     } else {
@@ -224,12 +228,14 @@ function bindEvents(){
     }
   });
   document.addEventListener('keydown', function(ev){
-    // "?" opens the cheat sheet (not when typing in inputs/textarea)
+    // "?" opens the manual's Shortcuts section (not when typing in inputs/textarea/select)
     if (ev.key === '?' && !ev.isComposing){
       var tag = document.activeElement && document.activeElement.tagName;
       if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT'){
         ev.preventDefault();
-        openShortcuts();
+        /* open() is a safe no-op when manual.js is missing or invalid, so tell the
+           user why instead of leaving a keyboard press with no visible effect. */
+        if (manualOpen('shortcuts') === false) showToast(t('manualUnavailable'), 'warn');
       }
     }
   });
@@ -376,7 +382,11 @@ function bindEvents(){
   });
   document.addEventListener('keydown', function(ev){
     if (ev.key === 'Escape'){
-      if (!el.catOverlay.classList.contains('hidden')){
+      if (manualIsOpen()){
+        /* Fix (user manual): the manual is the topmost surface (z-index 120), so it
+           closes before anything it was opened over. */
+        manualClose();
+      } else if (!el.catOverlay.classList.contains('hidden')){
         /* Fix (new category modal): it is the topmost surface, so it closes first —
            the Category value is left untouched and focus returns to the dropdown. */
         cancelCategoryModal();
@@ -396,8 +406,6 @@ function bindEvents(){
       } else if (depotMenuIsOpen()){
         closeDepotMenu();
         el.depotSelect.focus();
-      } else if (!el.ksOverlay.classList.contains('hidden')){
-        closeShortcuts();
       } else if (state.editingId !== null){
         // Fix (Phase 5): inline edit has priority over the Add/Import section — the
         // edit inputs' own Escape handlers cancel it (they stopPropagation)

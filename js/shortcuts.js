@@ -5,7 +5,6 @@
 DC.shortcuts = DC.shortcuts || {};
 
 /* Aliases to already-loaded modules (read once, at load time). */
-var el = DC.el;
 var t = DC.i18n.t;
 
 
@@ -53,8 +52,12 @@ var SHORTCUT_SECTIONS = [
     ['keyEsc', 'ksIconEscDesc']
   ]}
 ];
-function buildShortcutsBody(){
-  el.ksBody.innerHTML = '';
+/* Renders the cheat sheet into the given container. The caller owns the container's
+   lifecycle (the manual creates a fresh node for every render), so this only fills
+   it — the shortcut texts exist once, not once per place they are shown. */
+function renderInto(container){
+  if (!container) return;
+  container.innerHTML = '';
   SHORTCUT_SECTIONS.forEach(function(sec){
     var div = document.createElement('div');
     div.className = 'ks-section';
@@ -76,23 +79,11 @@ function buildShortcutsBody(){
       ul.appendChild(li);
     });
     div.appendChild(ul);
-    el.ksBody.appendChild(div);
+    container.appendChild(div);
   });
-}
-function openShortcuts(){
-  buildShortcutsBody();
-  el.ksTitle.textContent = t('shortcutsTitle');
-  el.ksClose.textContent = t('ksClose');
-  el.ksOverlay.classList.remove('hidden');
-  el.ksClose.focus();
-}
-function closeShortcuts(){
-  el.ksOverlay.classList.add('hidden');
-  el.btnShortcuts.focus();
 }
 
 /* Exports. */
-DC.shortcuts.closeShortcuts = closeShortcuts;
-DC.shortcuts.openShortcuts = openShortcuts;
+DC.shortcuts.renderInto = renderInto;
 })();
 

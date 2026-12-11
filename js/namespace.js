@@ -33,6 +33,7 @@ window.DC.expected = [
   'depot',
   'icons',
   'shortcuts',
+  'manual',
   'batch',
   'bulk',
   'app'

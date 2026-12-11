@@ -343,7 +343,15 @@ window.DEPOT_LANGUAGES = [
       languageChangedAnnouncement: "Language changed to {language}.",
       fontSizeAnnouncement: "Font size set to {size}.",
       iconSizeAnnouncement: "Icon size set to {size}.",
-      settingsResetAnnouncement: "Settings reset to defaults."
+      settingsResetAnnouncement: "Settings reset to defaults.",
+      /* Fix (user manual): the dialog's own labels only — all manual text lives in manual.js */
+      manualTitle: "📖 User Manual",
+      manualContents: "Contents",
+      manualBack: "← Back",
+      manualSectionNavLabel: "Manual sections",
+      manualSectionAnnouncement: "Section: {section}.",
+      manualEmpty: "This section has no content yet.",
+      manualUnavailable: "User manual unavailable: manual.js is missing or invalid."
     }
   },
   /* ------------------ TÜRKÇE ------------------ */
@@ -653,7 +661,15 @@ window.DEPOT_LANGUAGES = [
       languageChangedAnnouncement: "Dil {language} olarak değiştirildi.",
       fontSizeAnnouncement: "Yazı boyutu {size} olarak ayarlandı.",
       iconSizeAnnouncement: "Simge boyutu {size} olarak ayarlandı.",
-      settingsResetAnnouncement: "Ayarlar varsayılana sıfırlandı."
+      settingsResetAnnouncement: "Ayarlar varsayılana sıfırlandı.",
+      /* Fix (user manual): yalnızca pencerenin etiketleri — kılavuz metni manual.js içinde */
+      manualTitle: "📖 Kullanım Kılavuzu",
+      manualContents: "İçindekiler",
+      manualBack: "← Geri",
+      manualSectionNavLabel: "Kılavuz bölümleri",
+      manualSectionAnnouncement: "Bölüm: {section}.",
+      manualEmpty: "Bu bölümde henüz içerik yok.",
+      manualUnavailable: "Kullanım kılavuzu kullanılamıyor: manual.js eksik veya geçersiz."
     }
   }
 

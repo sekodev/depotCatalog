@@ -101,8 +101,10 @@ function applyStaticText(){
   el.ghLink.setAttribute('aria-label', t('githubAria'));
   el.ghLink.title = t('githubAria');
   syncThemeToggle();
-  el.btnShortcuts.setAttribute('aria-label', t('shortcutsAria'));
-  el.btnShortcuts.title = t('shortcutsAria');
+  /* Fix (user manual): the "?" button owns its label through DC.manual, which also
+     re-renders the manual when it is open. Guarded because list.js loads before
+     manual.js (this runs again on every later render, including language switches). */
+  if (DC.manual && DC.manual.applyText) DC.manual.applyText();
   el.hintAddJump.textContent = t('hintAddJump');
   el.hintAddJump.classList.toggle('hidden', !hasDepot);
   DC.settings.applySettingsText(); // Fix (settings): labels + options for the settings modal

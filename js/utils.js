@@ -19,7 +19,7 @@ var el = {};
  'impReportTitle','impReportSummary','impReportList','btnReportClose',
  'btnTheme','depotSelect','depotSelectName','depotMenu','modalInput',
  'toolbar','searchWrap','saveIndicator','saveIndText','skipLink',
- 'btnShortcuts','ksOverlay','ksTitle','ksBody','ksClose','hintAddJump',
+ 'btnShortcuts','manualOverlay','manualTitle','manualContents','manualNav','manualSectionTitle','manualContent','manualBack','manualClose','hintAddJump',
  'srAnnouncer','srAnnouncerAssertive','stockListTitle','lblImportFile',
  'inpAmount','lblAmount','amountError','colAmount','selectAll','btnDelSelected','delSelCount','editSelCount',
  /* Fix (bulk edit): three-step bulk edit modal elements */
