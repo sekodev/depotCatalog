@@ -113,7 +113,7 @@ Also present: an empty, untracked `state/` directory at the repo root — leftov
 
 - Manual content (long-form prose) lives in `manual.js`, not `translations.js`. UI chrome strings live in `translations.js`.
 - `DC.manual.applyText()` refreshes chrome, the `?` button's normal or unavailable label/tooltip, and re-renders an open manual on language change. Called from `applyStaticText()`.
-- `open()` when already open is a deliberate no-op — it does **not** reset the reader's section.
+- `open()` when already open is a deliberate no-op — it does **not** reset the reader's section. Confirmed as intended behavior (see §8.1).
 - Missing/invalid `manual.js` disables the `?` button, localizes the tooltip via `t('manualUnavailable')`, logs a `console.error`, and leaves the app usable. The `?` key path shows `showToast(t('manualUnavailable'), 'warn')`.
 - Mobile: list-then-detail with a Back button that is hidden and removed from tab order on desktop.
 - Active section carries `aria-current`; section heading has `tabindex="-1"` and receives focus after navigation; title announced via the polite live region.
@@ -279,7 +279,7 @@ Supported block types: `p`, `steps`, `list`, `note`, `warning`, `shortcuts`, `ta
 
 ## 8. Open decisions and ambiguities
 
-1. **`?` while the manual is already open is a no-op** — it preserves the reader's current section rather than jumping to Shortcuts. Intended per implementation, but confirm: should `?` always navigate to Shortcuts regardless of state? One-line change if so.
+1. ~~**`?` while the manual is already open is a no-op** — it preserves the reader's current section rather than jumping to Shortcuts.~~ **Resolved:** keep the current no-op behavior. The reader keeps their place; `?` does not navigate to Shortcuts if the manual is already open. No code change.
 2. **CSV: restore optional-Category support, or delete the dead branches?** The header rule and the `catIdx === -1` branches contradict each other. (Also: tolerate the old `…,Amount,Category` order for backwards compatibility, or keep rejecting?)
 3. **Is the "no JSON backup" position still right?** CSV is lossy. A JSON export/import would be cheap now that `restoreSnapshot` exists. Contradicts a stated design decision, so it needs an explicit call.
 4. **What does Reset to defaults own?** It resets language, font, icon size, auto-save; flushes pending; leaves catalog data, theme, page-size alone. Theme in particular is arguably a "default" it should touch.
@@ -304,12 +304,11 @@ Supported block types: `p`, `steps`, `list`, `note`, `warning`, `shortcuts`, `ta
 
 ## 10. Recommended next step
 
-**Confirm the two one-line policy questions, then stop.** Everything the previous snapshot recommended is now resolved: README is true, snapshots are recoverable, page size persists, English is the true default, the license is correct, and the manual exists.
+**Confirm the one remaining one-line policy question, then stop.** Everything the previous snapshot recommended is now resolved: README is true, snapshots are recoverable, page size persists, English is the true default, the license is correct, the manual exists, and the `?`-when-open behavior is confirmed as a deliberate no-op.
 
-The only genuinely open items are product decisions, not code:
+The only genuinely open item is a product decision, not code:
 
-1. **`?` when already open** — keep the no-op, or always jump to Shortcuts.
-2. **CSV dead code** — restore optional-Category, delete the branches, or accept as-is.
+1. **CSV dead code** — restore optional-Category, delete the branches, or accept as-is.
 
 Everything else (whole-catalog export, JSON backup, cross-depot search, item metadata, PWA, test suite) is an explicit design decision that has not changed.
 
