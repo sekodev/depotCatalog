@@ -16,7 +16,7 @@ var t = DC.i18n.t;
    to localStorage and never changes catalog data. */
 var MANUAL = window.DEPOT_MANUAL;
 var BLOCK_TYPES = ['p', 'steps', 'list', 'note', 'warning', 'shortcuts', 'table'];
-var MOBILE_QUERY = '(max-width:720px)'; // the same breakpoint css/responsive.css uses
+var MOBILE_QUERY = '(max-width:700px)'; // the same breakpoint css/responsive.css uses
 
 var available = false;       // manual content loaded and valid
 var currentId = null;        // id of the section on screen
@@ -123,7 +123,7 @@ function isMobile(){
   try {
     if (window.matchMedia) return window.matchMedia(MOBILE_QUERY).matches;
   } catch(e){}
-  return window.innerWidth <= 720;
+  return window.innerWidth <= 700;
 }
 /* The manual follows the app language, falls back to English, then to the first
    language that loaded. */

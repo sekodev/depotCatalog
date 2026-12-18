@@ -1,5 +1,5 @@
 /* ---------- Responsive: desktop ---------- */
-@media (min-width:721px){
+@media (min-width:701px){
   /* Fix (Location alignment): align-items start — all three inputs share the same
      top edge; the reserved error/hint areas hang below the inputs without moving them
      (end-alignment dropped the shorter Location input ~1.28rem lower). */
@@ -11,7 +11,7 @@
 }
 
 /* ---------- Responsive: mobile ---------- */
-@media (max-width:720px){
+@media (max-width:700px){
   body{padding-left:.75rem;padding-right:.75rem}
   h1{font-size:1.15rem}
   header{flex-direction:column;align-items:stretch}

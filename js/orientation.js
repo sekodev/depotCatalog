@@ -85,7 +85,7 @@ function onKeydown(ev){
 }
 function onViewportChange(){
   if (!visible) return;
-  if (currentOrientation() !== shownOrientation) dismiss();
+  if (!isPhoneLike() || currentOrientation() !== shownOrientation) dismiss();
 }
 function bindTemporaryListeners(){
   el.orientOverlay.addEventListener('click', onOverlayClick);

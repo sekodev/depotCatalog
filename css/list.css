@@ -7,7 +7,7 @@
      header, pushing the Location/Amount/Category headers right of the values below them.
      Pinning the header's last track to that same width makes all six tracks — and therefore
      the header text — sit flush left with each column's cells. The empty cell itself renders
-     identically, and mobile redefines .list-head (hiding these cells), so only >720px changes. */
+     identically, and mobile redefines .list-head (hiding these cells), so only >700px changes. */
   display:grid;grid-template-columns:auto var(--dc-desktop-columns) calc(44px * 2 + .35rem);gap:.75rem;align-items:center; /* Fix (column visibility): value tracks come from the computed visible columns (was: 2fr 1.5fr 1.4fr .6fr) */
   padding:.6rem 1rem;font-size:.75rem;font-weight:700;
   text-transform:uppercase;letter-spacing:.06em;color:var(--muted);

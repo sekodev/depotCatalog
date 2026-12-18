@@ -353,7 +353,7 @@ window.DEPOT_LANGUAGES = [
       manualEmpty: "This section has no content yet.",
       manualUnavailable: "User manual unavailable: manual.js is missing or invalid.",
       /* Fix (orientation hint): phone-only first-load overlay */
-      orientPortraitTitle: "Rotate your device for desktop view",
+      orientPortraitTitle: "Expand or rotate your device for desktop view",
       orientLandscapeTitle: "Rotate your device for mobile view",
       orientHint: "Tap anywhere to continue",
       orientAriaLabel: "Orientation hint",
@@ -679,7 +679,7 @@ window.DEPOT_LANGUAGES = [
       manualEmpty: "Bu bölümde henüz içerik yok.",
       manualUnavailable: "Kullanım kılavuzu kullanılamıyor: manual.js eksik veya geçersiz.",
       /* Fix (orientation hint): yalnızca telefonlarda ilk açılış ipucu */
-      orientPortraitTitle: "Masaüstü görünüm için cihazınızı döndürün",
+      orientPortraitTitle: "Masaüstü görünüm için cihazınızı genişletin veya döndürün",
       orientLandscapeTitle: "Mobil görünüm için cihazınızı döndürün",
       orientHint: "Devam etmek için herhangi bir yere dokunun",
       orientAriaLabel: "Ekran yönü ipucu",
