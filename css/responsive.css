@@ -23,7 +23,7 @@
   .list-head > div:not(.check-head){display:none}
   .row{
     grid-template-columns:auto 1fr auto;
-    grid-template-areas:"check name actions" "check loc actions" "check cat actions" "check amount actions"; /* Fix (field order) */
+    grid-template-areas:var(--dc-mobile-areas); /* Fix (column visibility): rows follow the visible columns (was a fixed 4-row area list) */
     row-gap:.2rem;padding:.7rem .85rem;
   }
   .row .name{grid-area:name;font-weight:600}

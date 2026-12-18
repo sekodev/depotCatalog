@@ -8,7 +8,7 @@ A dependency-free static web app (plain HTML/CSS/JS, **no build step**) for cata
 |---|---|
 | `index.html` | Page structure: head, markup, the three pre-paint scripts (favicon / theme / scales) and the bootstrap guard |
 | `css/` | 14 stylesheets, linked in the original source order: `base`, `layout`, `list`, `toolbar`, `modals`, `forms`, `footer`, `depot`, `shortcuts`, `manual`, `orientation`, `a11y`, `pagination`, `responsive` |
-| `js/` | 30 classic scripts sharing one `DC` namespace: `namespace`, `constants`, `utils`, `state`, `i18n`, `announcer`, `modals`, `store`, `backup`, `theme`, `favicon`, `input`, `validation`, `search`, `pagination`, `list`, `sort`, `items`, `inline-edit`, `category`, `csv`, `settings`, `depot`, `icon-picker`, `shortcuts`, `manual`, `orientation`, `batch`, `bulk`, `app` |
+| `js/` | 31 classic scripts sharing one `DC` namespace: `namespace`, `constants`, `utils`, `state`, `i18n`, `columns`, `announcer`, `modals`, `store`, `backup`, `theme`, `favicon`, `input`, `validation`, `search`, `pagination`, `list`, `sort`, `items`, `inline-edit`, `category`, `csv`, `settings`, `depot`, `icon-picker`, `shortcuts`, `manual`, `orientation`, `batch`, `bulk`, `app` |
 | `translations.js` | **All user-facing texts** (Turkish + English). Editable by non-technical users — see below |
 | `manual.js` | **All in-app manual texts** (Turkish + English), as plain data — see below |
 | `assets/icon.png` | Fallback app icon (the dynamic emoji favicon replaces it when a depot icon is set) |
@@ -21,6 +21,7 @@ The scripts are plain `<script src>` files (no ES modules, no bundler) so the ap
 - **Live search**: filters by name, location or category, case-insensitive; search box is focused on page load
 - **Pagination**: selectable page size (5/10/15/20, default 5; saved in `localStorage` and restored on reload; changing it returns to page 1), numbered pages with previous/next; current page highlighted
 - **Sorting**: click the "Product", "Location" or "Category" column headers to cycle ascending → descending → insertion order; indicators (↑/↓/↕) show the state; sort resets when switching depots and persists across searches
+- **Column visibility**: the toolbar **Columns** button opens a per-depot popover with Location, Category, and Amount checkboxes plus **Show all**; Product name always stays visible. A hidden column loses its cell, its mobile label, its edit field, and its search matching, and hiding the column currently sorted on clears that sort. Preferences are stored per depot in `depotCatalog.columns` (display-only; CSV still uses the canonical `Name,Location,Category,Amount` order)
 - **Multi-depot management**: the depot-name menu switches between independent catalogs; add, rename, and delete depots from the same menu (deleting the last one creates a fresh default depot). Each depot keeps its own items and optional custom icon, and the active depot is remembered across reloads
 - **Depot icons**: the icon left of the depot name opens a picker with 20 preset emoji (4×5 grid); clicking a tile marks it as the **pending** choice (applied icon keeps a subtle outline) and **Save** commits it — **Cancel/Escape** discard the change; the choice is stored per depot in a separate `depotIcons` map, drives the dynamic favicon (canvas → data URL, `assets/icon.png` kept as fallback), and 📦 removes the entry so the fallback applies
 - **Categories**: in Add, inline edit, and Bulk edit, Category is a dropdown built from the active depot's saved categories (trimmed, case-insensitively unique, first-seen casing kept, sorted A→Z). The **Add new category** entry opens a modal; an existing category wins over different typed casing, and a new name becomes a regular option only after an item is saved with it
@@ -70,6 +71,7 @@ Spare washer,A-2,,
 - A row without a Name is skipped. An empty Location is allowed and reported. A missing or invalid Amount defaults to `1`.
 - The optional `# depotIcon:<emoji>` line must come **before** the header. On import it applies that icon to the active depot; a file without this line imports normally.
 - Import appends valid rows to the active depot after a summary. Duplicate detection uses Name + Location only, trimmed and case-insensitive.
+- Column visibility is display-only: CSV export and import always use the canonical `Name,Location,Category,Amount` order regardless of which columns are hidden in the list.
 
 ## Editing / Adding Languages (translations.js)
 
@@ -132,6 +134,7 @@ The site will be live at `https://<user>.github.io/depotCatalog/`.
 | `depotCatalog.fontScale` | Font scale (`small`, `normal`, `large`, or `xl`) |
 | `depotCatalog.iconScale` | Icon scale (`small`, `normal`, `large`, or `xl`) |
 | `depotCatalog.pageSize` | Page size (`"5"`, `"10"`, `"15"`, or `"20"`) |
+| `depotCatalog.columns` | Per-depot stock-list column view preferences: `{ "<depotId>": { order: [...], hidden: [...] } }` (validated on read; missing = all visible) |
 
 *Documentation last updated 2026-12-04 for the implementation through commit `b964ae3` (`b964ae39d9a7f5945299257f7d92cd84a5564add`).*
 

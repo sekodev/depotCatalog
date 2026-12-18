@@ -20,6 +20,8 @@
 7. **Orientation hint (phones only).** New `js/orientation.js` + `css/orientation.css`. On phone-sized touch devices (coarse pointer + short side < 600), a full-screen tap-to-dismiss overlay appears at first load, once per browser session. Portrait shows "rotate for desktop view" and landscape shows "rotate for mobile view", each with a **2D** phone rotation in one continuous eased move toward the target orientation — no mid-leg pause, no 3D lean, **5-second duration per leg**. Rotating the device while visible **dismisses** the hint; the message never flips to the opposite orientation. Runs **regardless of the OS `prefers-reduced-motion` setting** — an explicit design decision, not an oversight. Not shown on tablets or iPads. Dismissal key: `sessionStorage: depotCatalog.orientDismissed`.
 8. **Mobile cell labels.** On phones (≤720px), list cells carry `data-label` attributes set from existing translation keys (`colName`, `colLoc`, `colCategory`, `amount`). A single CSS rule inside the existing `max-width:720px` block in `css/responsive.css` renders `content: attr(data-label) ": "` before each value, so stacked rows remain readable without column headers. Labels hide in inline edit mode via `.row:not(.editing) > [data-label]`. No emoji, no new translation keys, no desktop changes.
 
+9. **Column visibility (per depot).** Toolbar **Columns** button opens a non-modal popover with checkboxes for Location, Category, and Amount. Product name is locked visible; the checkbox and actions columns are structural. Preferences stored per depot in `localStorage: depotCatalog.columns` as `{ "<depotId>": { order, hidden } }`. Hiding a column removes its header cell and its row cell; desktop tracks are computed into `--dc-desktop-columns` and mobile areas into `--dc-mobile-areas` on `.list-card`. Hiding the currently sorted column resets sort to none (`aria-sort="none"`). Search matches visible columns only — name always, Location/Category gated on visibility, Amount never searched. Inline edit shows only visible fields; the Enter chain skips hidden fields and hidden values are preserved. Reset ("Show all") clears the active depot's hidden list only. Reordering is **not** implemented, but `order` is stored and respected so a later reorder needs no migration. CSV export/import remains canonical `Name,Location,Category,Amount` regardless of visibility.
+
 ---
 
 ## 1. File structure
@@ -44,17 +46,18 @@
 
 Link order in `index.html` (specificity is load-bearing): `shortcuts.css` → **`manual.css`** → `a11y.css`.
 
-### `js/` — 30 classic scripts
+### `js/` — 31 classic scripts
 
-Previous 28 plus **`manual.js`** (405 lines) plus **`orientation.js`** (new).
+Previous 28 plus **`manual.js`** (405 lines), **`orientation.js`**, **`columns.js`**.
 
 | File | Role |
 |---|---|
-| `namespace.js` | Creates `window.DC` and `DC.expected` — now **30 modules**. |
+| `namespace.js` | Creates `window.DC` and `DC.expected` — now **31 modules**. |
 | `constants.js` | `DC.const`: storage keys and limits. Includes the new page-size key. |
-| `utils.js` | `$()` + `DC.el` — **158-entry DOM ref table**, 0 dangling, 0 duplicates. |
+| `utils.js` | `$()` + `DC.el` — **164-entry DOM ref table**, 0 dangling, 0 duplicates. |
 | `state.js` | The single mutable `state` object; `syncItemsRef` re-points `state.items` at the active depot. |
 | `i18n.js` | `languagesValid`, `getLang`, `detectLang` (saved → device → `en`), `t()` with `{placeholder}` + `en` fallback, `setLang`. |
+| **`columns.js`** | **New.** `DC.columns` — column registry (name locked; `loc` ↔ `location`; `category` ↔ mobile area `cat`; `amount`), validated per-depot preferences in `depotCatalog.columns`, visibility/order API, popover rendering, grid-template computation, `pruneDepot()` on depot delete. |
 | `announcer.js` | `announce(msg, assertive)` into `aria-live` regions. |
 | `modals.js` | `showToast` plus promise-based `askConfirm` / `askInput` / `showAlert` / `closeConfirm`. Saves/restores focus. |
 | `store.js` | `persist`, `loadState` (+ legacy migration), `checkStorage`, save-indicator helpers, `save`, `saveNow`, `setAutoSave`, `syncBeforeUnload`. |
@@ -92,14 +95,14 @@ Also present: an empty, untracked `state/` directory at the repo root — leftov
 **Consequences that shape the code:**
 
 - **Load order is the dependency graph.** `index.html` sets it explicitly:
-  `translations → manual (content) → namespace → constants → utils → state → i18n → announcer → modals → store → backup → theme → favicon → input → validation → search → pagination → list → sort → items → inline-edit → category → csv → settings → depot → icon-picker → shortcuts → manual (renderer) → orientation → batch → bulk → app`
+  `translations → manual (content) → namespace → constants → utils → state → i18n → columns → announcer → modals → store → backup → theme → favicon → input → validation → search → pagination → list → sort → items → inline-edit → category → csv → settings → depot → icon-picker → shortcuts → manual (renderer) → orientation → batch → bulk → app`
 - **Load-time aliasing** (`var x = DC.ns.x`) is the norm, with **call-time forward references** used where a module must reach a later one. Manual integration follows the same pattern: `list.js` loads before `js/manual.js`, so `applyStaticText()` uses `if (DC.manual && DC.manual.applyText) DC.manual.applyText();`.
 - **Two-layer state.** `state.depots[]` is the truth; `state.items` is a live alias of the active depot's array.
-- **One DOM ref table.** `DC.el` — **158 entries**, 0 dangling, 0 duplicates. Modules never re-query by id.
+- **One DOM ref table.** `DC.el` — **164 entries**, 0 dangling, 0 duplicates. Modules never re-query by id.
 - **One filter/sort pipeline.** `DC.search.getFilteredItems()`.
 - **One re-render entry point.** `DC.list.render()` = `applyStaticText()` + `renderList()`.
 - **Four pre-paint inline scripts** in `<head>`.
-- **Three guards:** translations (`appName` sentinel), `DC.expected` script manifest (now 30), storage-unavailable in-memory mode.
+- **Three guards:** translations (`appName` sentinel), `DC.expected` script manifest (now 31), storage-unavailable in-memory mode.
 - **Promise-based modals** for destructive flows.
 - **`textContent`, never `innerHTML`, for user data.** `innerHTML` only for clearing and trusted static markup.
 - **Zero inline event handlers.**
@@ -136,7 +139,7 @@ fontScale, iconScale, page, pageSize
 
 Transient (never persisted): `filter`, `sort`, `selectedIds`, `editingId`, `page`. **`pageSize` is now persisted.**
 
-### `localStorage` keys — 9 total
+### `localStorage` keys — 10 total
 
 | Key | Shape / values | Written by | Read by |
 |---|---|---|---|
@@ -149,8 +152,10 @@ Transient (never persisted): `filter`, `sort`, `selectedIds`, `editingId`, `page
 | `depotCatalog.iconScale` | same 4 values | `settings.onSettingsIconChange` | pre-paint scale script + `app.init` |
 | `depotCatalog.autoSave` | `'1'` / `'0'` | `store.setAutoSave` | `store.readAutoSave()` at module-load time |
 | **`depotCatalog.pageSize`** | `'5'\|'10'\|'15'\|'20'` | page-size change handler | validated on `init`, defaults to 5 |
+| **`depotCatalog.columns`** | `{ "<depotId>": { order: string[], hidden: string[] } }` | `DC.columns.toggle()` / `resetActiveDepot()` / `pruneDepot()` | `DC.columns.init()` on load |
 
 Notes: `autoSave` is still declared locally in `store.js`, `snaps` locally in `backup.js`, and the new `pageSize` is in `constants.js`. Preference writes are `try/catch`-swallowed. `readAutoSave` repairs invalid values to `'1'`.
+`columns` is module-private in `columns.js` (same convention as `autoSave` and `snaps`). Normalization is in-memory only — a fresh install does not write the key until the first toggle. Failed writes leave the session state active without a toast.
 
 ### `sessionStorage` key — 1 total
 
@@ -238,6 +243,8 @@ Supported block types: `p`, `steps`, `list`, `note`, `warning`, `shortcuts`, `ta
 
 **Mobile cell labels** — on phones (≤720px), each list row shows a muted inline label ("Product:", "Location:", "Category:", "Amount:") before its value, using existing translation keys via `data-label` and a `::before` rule. Labels hide in inline edit mode. Desktop layout unchanged.
 
+**Column visibility (per depot)** — toolbar **Columns** button opens a non-modal popover with checkboxes for Location, Category, and Amount. Product name is locked visible. Hiding a column removes its header and cell (desktop tracks and mobile `grid-template-areas` computed from visible columns via CSS custom properties on `.list-card`). Hiding the currently sorted column resets sort to none. Search matches visible columns only. Inline edit shows only visible fields and preserves hidden values. Reset ("Show all") clears the active depot's hidden list. Preferences persist per depot in `depotCatalog.columns`. CSV export/import stays canonical `Name,Location,Category,Amount` regardless of visibility. No reordering UI yet — `order` is stored and respected for future use.
+
 **Accessibility** — skip link, landmarks, `role="list"` rows, `aria-live` polite + assertive, `aria-invalid` on validated fields, `aria-labelledby`/`aria-describedby` throughout, Tab traps in every dialog, deterministic focus return, decorative emoji `aria-hidden`.
 
 **Resilience** — translations guard, script-manifest guard (30), storage-unavailable in-memory mode, `try/catch` on every preference write.
@@ -291,6 +298,7 @@ Supported block types: `p`, `steps`, `list`, `note`, `warning`, `shortcuts`, `ta
 - The orientation animation was iterated four times in one session: (1) targeting the SVG root failed because WebKit resolves `transform-origin` on SVG roots unreliably — fixed by wrapping the SVG in a `<div>` rotor; (2) `perspective()` was applied both on the parent and inside the keyframes, compounding the 3D tilt — fixed by keeping `perspective` on the parent only, then dropped entirely when the animation went 2D; (3) a `50%` keyframe forced the animation through 45°, producing a visible mid-leg pause — fixed by keeping only `0%` and `100%` keyframes with `ease-in-out`; (4) a `prefers-reduced-motion` static-phone-plus-framing-arrows branch was built, iterated three times (single-arc → two-arc with marker arrowhead → arrow removal), and finally **deleted entirely** in favor of letting the animation run at 5s regardless of the OS setting. The arrow SVG, the `#orient-arrowhead` marker, and every `.orient-phone-arrows` rule are gone from `index.html` and `css/orientation.css`.
 - Orientation hint real-device verification (perceived 2D rotation smoothness at 5s, phone proportions) is the only item that cannot be checked from a Windows headless environment. The `prefers-reduced-motion` OS toggle no longer affects the overlay, so iOS Reduce Motion testing is no longer part of the orientation checklist.
 - Mobile cell labels: headless viewport resize covers everything structural (media query activation, attribute presence, edit-mode suppression, language-switch re-localization, overflow at 360px). Real-device gap: iOS VoiceOver double-announcement on the Amount cell (the `.sr-only` span and the new `::before` could both fire). Manual iPhone check settles it.
+- Column visibility: computed grid templates (`--dc-desktop-columns` on `.list-head`/`.row`, `--dc-mobile-areas` at `max-width:720px`) are the thing to assert, not just that cells are absent — `display:none` alone would leave empty tracks. The registry's `loc ↔ location` and `category ↔ cat` mappings are deliberate and worth guarding in tests. Escape priority is modal → columns popover → depot menu; clicking Settings is an outside click and closes the popover by design, so a "language switch while open" test must use the language API, not the Settings dialog.
 
 ---
 

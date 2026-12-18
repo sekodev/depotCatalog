@@ -200,6 +200,15 @@
       <div class="group-export">
         <!-- Fix: decorative arrow hidden from AT; accessible name is exactly "Export to CSV" (audit #6) -->
         <button type="button" id="btnExport" class="btn btn-secondary"><span class="ico" aria-hidden="true">⬇&nbsp;</span><span id="lblExport"></span></button>
+        <!-- Fix (column visibility): optional column show/hide per depot. Non-modal
+             anchored popover; checkbox rows are generated from the column registry. -->
+        <span class="columns-anchor">
+          <button type="button" id="btnColumns" class="btn btn-secondary" aria-haspopup="dialog" aria-expanded="false" aria-controls="columnsPopover"><span class="ico" aria-hidden="true">▦&nbsp;</span><span id="lblColumns"></span></button>
+          <div id="columnsPopover" class="depot-menu columns-popover hidden" role="dialog" aria-label="">
+            <div id="columnsOptions"></div>
+            <button type="button" id="btnColumnsReset" class="btn btn-secondary btn-sm"></button>
+          </div>
+        </span>
         <!-- Fix (batch select): visible only while rows are selected; .hidden = display:none => not tab-reachable -->
         <!-- Fix (bulk icons): same icons as the inline row actions (✏️/🗑️), emoji is
              aria-hidden; the accessible name comes from aria-label/title (updated live) -->
@@ -531,6 +540,7 @@
 <script src="js/utils.js"></script>
 <script src="js/state.js"></script>
 <script src="js/i18n.js"></script>
+<script src="js/columns.js"></script>
 <script src="js/announcer.js"></script>
 <script src="js/modals.js"></script>
 <script src="js/store.js"></script>

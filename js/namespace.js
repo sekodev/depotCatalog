@@ -13,6 +13,7 @@ window.DC.expected = [
   'el',
   'state',
   'i18n',
+  'columns',
   'announce',
   'modal',
   'store',

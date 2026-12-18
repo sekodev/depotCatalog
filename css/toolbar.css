@@ -42,3 +42,14 @@
 .modal-list li{padding:.25rem 0;border-bottom:1px solid var(--border);word-break:break-word}
 .modal-list li:last-child{border-bottom:none}
 
+/* ---------- Columns visibility popover (Fix: column visibility) ---------- */
+.columns-anchor{position:relative;display:inline-flex}
+/* Reuses .depot-menu's surface/positioning/z-index; this selector is more specific so it
+   wins over that rule's min-width and padding. max-width keeps narrow screens safe. */
+.depot-menu.columns-popover{min-width:190px;max-width:min(260px,calc(100vw - 2rem));padding:.45rem}
+.columns-option{display:flex;align-items:center;gap:.5rem;padding:.35rem .45rem;border-radius:6px;cursor:pointer;font-size:.9rem;color:var(--text)}
+.columns-option:hover{background:var(--bg)}
+.columns-option input[type="checkbox"]{flex:none;margin:0}
+.columns-option-label{overflow-wrap:anywhere}
+.columns-popover .btn{width:100%;margin-top:.35rem}
+

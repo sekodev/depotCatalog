@@ -70,6 +70,9 @@ function applyStaticText(){
   el.btnReportClose.title = closeLbl; // Fix (a11y audit I3): tooltip mirrors the accessible name
   el.inpSearch.placeholder = t('searchPh');
   el.inpSearch.setAttribute('aria-label', t('searchAria'));
+  /* Fix (column visibility): reapply header visibility/order + grid templates before
+     refreshing the sort headers, so labels and aria-sort always match shown columns. */
+  if (DC.columns && DC.columns.applyLayout) DC.columns.applyLayout();
   DC.sort.updateSortHeaders(); // Fix (sortable columns): labels, indicators and aria-sort (also refreshes on language switch)
   el.itemCount.textContent = t('itemCount', { n: state.items.length });
   el.lblExport.textContent = t('download');
@@ -82,13 +85,11 @@ function applyStaticText(){
   el.pagination.setAttribute('aria-label', t('paginationAria')); // Fix (Phase 3): nav keeps its label even while hidden (renderPagination refreshes it when shown)
   el.lblAmount.textContent = t('amount'); // Fix (Phase 4): Amount label + column header
   el.colAmount.textContent = t('amount');
-  /* Mobile labels: refresh existing normal rows in place. */
+  /* Mobile labels: refresh existing normal rows in place. Fix (column visibility): the
+     label key now comes from the registry metadata via each cell's data-column-id. */
   el.listBody.querySelectorAll('.row:not(.editing) > [data-label]').forEach(function(cell){
-    var key = cell.classList.contains('name') ? 'colName'
-      : cell.classList.contains('loc') ? 'colLoc'
-      : cell.classList.contains('category') ? 'colCategory'
-      : 'amount';
-    cell.setAttribute('data-label', t(key));
+    var col = DC.columns.getColumn(cell.getAttribute('data-column-id'));
+    if (col) cell.setAttribute('data-label', t(col.labelKey));
   });
   el.lblCategory.textContent = t('category'); // Fix (category): Add-form field label
   el.selectAll.setAttribute('aria-label', t('selectAllAria')); // Fix (batch select)
@@ -116,15 +117,19 @@ function applyStaticText(){
   /* Fix (orientation hint): guarded because list.js loads before orientation.js;
      this re-localizes the hint if a language switch happens while it is visible. */
   if (DC.orientation && DC.orientation.refreshText) DC.orientation.refreshText();
+  /* Fix (column visibility): re-localize the Columns button/popover in place. Guarded
+     call-time lookup, the same pattern as the manual/orientation helpers above. */
+  if (DC.columns && DC.columns.applyText) DC.columns.applyText();
   el.hintAddJump.textContent = t('hintAddJump');
   el.hintAddJump.classList.toggle('hidden', !hasDepot);
   DC.settings.applySettingsText(); // Fix (settings): labels + options for the settings modal
   DC.category.refreshCategorySelects(); // Fix (category dropdown): re-localize + re-derive the option lists
 }
-function makeCell(text, cls, labelKey){
+function makeCell(text, cls, labelKey, columnId){
   var d = document.createElement('div');
   d.className = cls;
   if (labelKey) d.setAttribute('data-label', t(labelKey));
+  if (columnId) d.setAttribute('data-column-id', columnId); // Fix (column visibility): registry metadata for relocalization
   d.textContent = text; // textContent => XSS-safe
   return d;
 }
@@ -145,6 +150,9 @@ function makeCheckCell(it, disabled){
   return wrap;
 }
 function renderList(){
+  /* Fix (column visibility): apply header visibility/order + grid templates at the start
+     of every render, including the empty/no-result paths below. */
+  DC.columns.applyLayout();
   var body = el.listBody;
   body.innerHTML = '';
   DC.batch.syncBatchUI(); // Fix (batch select): prune selection to the visible page + sync select-all/button
@@ -189,22 +197,28 @@ function renderList(){
     row.setAttribute('role', 'listitem'); // a11y: list semantics (see #listBody comment)
     row.setAttribute('data-id', String(it.id)); // a11y: enables focus return after inline save/cancel
     row.appendChild(makeCheckCell(it)); // Fix (batch select): leading checkbox
-    row.appendChild(makeCell(it.name, 'name', 'colName'));
-    // Fix (dash for empty location): display-only placeholder; storage keeps ''
-    row.appendChild(makeCell(it.location || '-', 'loc', 'colLoc'));
-    // Fix (field order): Category cell now precedes Amount. Empty category shows "-"
-    // (display only; the stored value stays ''). Same rule as an empty Location.
-    row.appendChild(makeCell(it.category || '-', 'category', 'colCategory'));
-    // Fix (Phase 4): Amount cell with sr-only prefix so SR users hear "Amount: 3"
-    var amtCell = document.createElement('div');
-    amtCell.className = 'amount';
-    amtCell.setAttribute('data-label', t('amount'));
-    var amtLbl = document.createElement('span');
-    amtLbl.className = 'sr-only';
-    amtLbl.textContent = t('amount') + ': ';
-    amtCell.appendChild(amtLbl);
-    amtCell.appendChild(document.createTextNode(String(it.amount)));
-    row.appendChild(amtCell);
+    /* Fix (column visibility): only the visible columns become value cells, in display
+       order. A hidden column contributes neither a cell nor a grid track. */
+    DC.columns.visibleColumns().forEach(function(col){
+      if (col.id === 'amount'){
+        // Fix (Phase 4): Amount cell with sr-only prefix so SR users hear "Amount: 3"
+        var amtCell = document.createElement('div');
+        amtCell.className = col.cellClass;
+        amtCell.setAttribute('data-label', t(col.labelKey));
+        amtCell.setAttribute('data-column-id', col.id);
+        var amtLbl = document.createElement('span');
+        amtLbl.className = 'sr-only';
+        amtLbl.textContent = t(col.labelKey) + ': ';
+        amtCell.appendChild(amtLbl);
+        amtCell.appendChild(document.createTextNode(String(it.amount)));
+        row.appendChild(amtCell);
+        return;
+      }
+      var cellText = (col.itemKey === 'location') ? (it.location || '-')   // Fix (dash for empty location): display-only placeholder; storage keeps ''
+                   : (col.itemKey === 'category') ? (it.category || '-')   // Fix (field order): Empty category shows "-" (display only; stored value stays '')
+                   : String(it[col.itemKey]);
+      row.appendChild(makeCell(cellText, col.cellClass, col.labelKey, col.id));
+    });
 
     var actions = document.createElement('div');
     actions.className = 'actions';

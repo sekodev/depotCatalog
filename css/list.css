@@ -1,5 +1,5 @@
 /* ---------- Stock list ---------- */
-.list-card{padding:0;overflow:hidden}
+.list-card{padding:0;overflow:hidden;--dc-desktop-columns:2fr 1.5fr 1.4fr .6fr;--dc-mobile-areas:"check name actions" "check loc actions" "check cat actions" "check amount actions"} /* Fix (column visibility): canonical fallback values before the first render; JS sets them per depot on this shared host */
 .list-head{
   /* Fix (header alignment): the Actions header cell is empty, so its `auto` track sized to
      0 — while a row's Actions cell holds two 44px icon buttons plus a .35rem gap (93.6px).
@@ -8,7 +8,7 @@
      Pinning the header's last track to that same width makes all six tracks — and therefore
      the header text — sit flush left with each column's cells. The empty cell itself renders
      identically, and mobile redefines .list-head (hiding these cells), so only >720px changes. */
-  display:grid;grid-template-columns:auto 2fr 1.5fr 1.4fr .6fr calc(44px * 2 + .35rem);gap:.75rem;align-items:center; /* Fix (field order + amount width): tracks are check|name|loc|category|amount|actions */
+  display:grid;grid-template-columns:auto var(--dc-desktop-columns) calc(44px * 2 + .35rem);gap:.75rem;align-items:center; /* Fix (column visibility): value tracks come from the computed visible columns (was: 2fr 1.5fr 1.4fr .6fr) */
   padding:.6rem 1rem;font-size:.75rem;font-weight:700;
   text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
   border-bottom:1px solid var(--border);
@@ -28,7 +28,7 @@
 .row.editing .check{flex:none;align-self:center}
 input[type="checkbox"]{accent-color:var(--accent);width:18px;height:18px}
 .row{
-  display:grid;grid-template-columns:auto 2fr 1.5fr 1.4fr .6fr auto;gap:.75rem;align-items:center; /* Fix (field order + amount width) */
+  display:grid;grid-template-columns:auto var(--dc-desktop-columns) auto;gap:.75rem;align-items:center; /* Fix (column visibility): value tracks come from the computed visible columns (was: 2fr 1.5fr 1.4fr .6fr) */
   padding:.6rem 1rem;border-bottom:1px solid var(--border);
 }
 .row:last-child{border-bottom:none}

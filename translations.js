@@ -356,7 +356,10 @@ window.DEPOT_LANGUAGES = [
       orientPortraitTitle: "Rotate your device for desktop view",
       orientLandscapeTitle: "Rotate your device for mobile view",
       orientHint: "Tap anywhere to continue",
-      orientAriaLabel: "Orientation hint"
+      orientAriaLabel: "Orientation hint",
+      /* Fix (column visibility): toolbar Columns button + popover reset */
+      columnsButton: "Columns",
+      columnsReset: "Show all"
     }
   },
   /* ------------------ TÜRKÇE ------------------ */
@@ -679,7 +682,10 @@ window.DEPOT_LANGUAGES = [
       orientPortraitTitle: "Masaüstü görünüm için cihazınızı döndürün",
       orientLandscapeTitle: "Mobil görünüm için cihazınızı döndürün",
       orientHint: "Devam etmek için herhangi bir yere dokunun",
-      orientAriaLabel: "Ekran yönü ipucu"
+      orientAriaLabel: "Ekran yönü ipucu",
+      /* Fix (column visibility): araç çubuğu Sütunlar düğmesi + açılır pencere sıfırlama */
+      columnsButton: "Sütunlar",
+      columnsReset: "Tümünü göster"
     }
   }
 

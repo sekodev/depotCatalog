@@ -199,6 +199,7 @@ function openDeleteDepot(id){
     el.btnClearSearch.classList.add('hidden');
     hideImportReport();
     delete state.depotIcons[id]; // Fix (depot icon picker): drop the icon with its depot
+    if (DC.columns && DC.columns.pruneDepot) DC.columns.pruneDepot(id); // Fix (column visibility): drop this depot's view preference
     DC.store.save(); // Fix (auto-save): shared save honors the auto-save toggle
     render();
     applyFavicon(); // Fix (depot icon picker): active depot may have changed

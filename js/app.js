@@ -26,10 +26,12 @@ var closeBulk1 = DC.bulk.closeBulk1;
 var closeBulk2 = DC.bulk.closeBulk2;
 var closeBulk3 = DC.bulk.closeBulk3;
 var closeConfirm = DC.modal.closeConfirm;
+var closeColumnsPopover = DC.columns.closePopover;          // Fix (column visibility)
 var closeDepotMenu = DC.depot.closeDepotMenu;
 var closeIconPicker = DC.icons.closeIconPicker;
 var closeRecovery = DC.settings.closeRecovery;
 var closeSettings = DC.settings.closeSettings;
+var columnsPopoverIsOpen = DC.columns.popoverIsOpen;        // Fix (column visibility)
 var countSelection = DC.batch.countSelection;
 var currentTheme = DC.theme.currentTheme;
 var cycleSort = DC.sort.cycleSort;
@@ -63,6 +65,7 @@ var onSettingsFontChange = DC.settings.onSettingsFontChange;
 var onSettingsIconChange = DC.settings.onSettingsIconChange;
 var onSettingsLangChange = DC.settings.onSettingsLangChange;
 var openDepotMenu = DC.depot.openDepotMenu;
+var openColumnsPopover = DC.columns.openPopover;            // Fix (column visibility)
 var openIconPicker = DC.icons.openIconPicker;
 var openRecovery = DC.settings.openRecovery;
 var openSettings = DC.settings.openSettings;
@@ -95,6 +98,32 @@ function readPageSize(){
     var v = localStorage.getItem(LS_PAGE_SIZE);
     return PAGE_SIZE_VALUES.indexOf(v) !== -1 ? Number(v) : 5;
   } catch(e){ return 5; }
+}
+
+/* Fix (column visibility): refresh the visible count after a visibility change using
+   the existing filtered-count expression. Deliberately adds no new result
+   announcement (a column toggle is not a search). */
+function refreshShownCount(){
+  var shown = state.filter.trim() ? getFilteredItems().length : state.items.length;
+  el.itemCount.textContent = t('itemCount', { n: shown });
+}
+function onColumnsToggle(id){
+  if (!DC.columns.toggle(id)) return;
+  state.editingId = null; // re-render would discard unsaved edits (same rule as other view changes)
+  renderList();
+  DC.columns.applyText(); // sync checked states/labels in place (keeps popover focus)
+  refreshShownCount();
+}
+function onColumnsReset(){
+  if (!DC.columns.resetActiveDepot()) return;
+  state.editingId = null;
+  renderList();
+  DC.columns.applyText(); // reset unchecked boxes back to checked, in place
+  refreshShownCount();
+}
+function onColumnsButtonClick(){
+  if (columnsPopoverIsOpen()){ closeColumnsPopover(); el.btnColumns.focus(); }
+  else { openColumnsPopover(); }
 }
 
 /* ================= Event wiring & init ================= */
@@ -256,6 +285,15 @@ function bindEvents(){
   el.btnSortCat.addEventListener('click', function(){ cycleSort('category'); }); // Fix (category)
   el.selectAll.addEventListener('change', toggleSelectAll); // Fix (batch select)
   el.btnDelSelected.addEventListener('click', handleDeleteSelected); // Fix (batch select)
+  /* Fix (column visibility): toolbar Columns button + anchored popover. Change events
+     are delegated so the generated checkbox rows need no per-row wiring. */
+  el.btnColumns.addEventListener('click', onColumnsButtonClick);
+  el.columnsOptions.addEventListener('change', function(ev){
+    var cb = ev.target;
+    var id = cb && cb.getAttribute ? cb.getAttribute('data-column-id') : null;
+    if (id) onColumnsToggle(id);
+  });
+  el.btnColumnsReset.addEventListener('click', onColumnsReset);
   /* Fix (bulk edit): event wiring — trigger, checkbox↔input enable/disable,
      Enter submits step 1, per-overlay traps/backdrop/Escape are handled below */
   el.btnEditSelected.addEventListener('click', handleEditSelected);
@@ -403,6 +441,11 @@ function bindEvents(){
         closeRecovery(); // Fix (snapshot recovery): Escape closes recovery (confirmation first)
       } else if (!el.settingsOverlay.classList.contains('hidden')){
         closeSettings(); // Fix (settings): Escape closes the settings dialog
+      } else if (columnsPopoverIsOpen()){
+        /* Fix (column visibility): non-modal popover sits below every modal and above
+           inline edit / the Add form; Escape closes it and returns focus to its button. */
+        closeColumnsPopover();
+        el.btnColumns.focus();
       } else if (depotMenuIsOpen()){
         closeDepotMenu();
         el.depotSelect.focus();
@@ -450,6 +493,13 @@ function bindEvents(){
         !el.depotMenu.contains(ev.target) &&
         !el.depotSelect.contains(ev.target)){
       closeDepotMenu();
+    }
+    /* Fix (column visibility): an outside click closes the non-modal Columns popover.
+       Opening Settings (or the depot menu) is therefore an outside click. */
+    if (columnsPopoverIsOpen() &&
+        !el.columnsPopover.contains(ev.target) &&
+        !el.btnColumns.contains(ev.target)){
+      closeColumnsPopover();
     }
   });
 }
@@ -503,6 +553,9 @@ function init(){
     syncItemsRef();
     persist(); // make the fresh state durable right away
   }
+  /* Fix (column visibility): load the per-depot preferences and build the popover rows
+     before the first render (after the active depot is known). */
+  DC.columns.init();
   bindEvents();
   applyTheme(currentTheme()); // sync switch state with the active theme
   /* Fix (orientation hint): the phone-only hint takes focus first. */

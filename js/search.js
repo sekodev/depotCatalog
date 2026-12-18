@@ -7,16 +7,23 @@ DC.search = DC.search || {};
 /* Aliases to already-loaded modules (read once, at load time). */
 var state = DC.state;
 
+/* Fix (column visibility): a hidden column is not searched. Call-time lookup so a
+   toggle takes effect without a reload; defaults to true if the module is absent. */
+function colVisible(id){
+  return (DC.columns && DC.columns.isVisible) ? DC.columns.isVisible(id) : true;
+}
 function getFilteredItems(){
   var q = state.filter.trim().toLowerCase();
   var list = state.items.slice();
   if (q){
     list = list.filter(function(it){
       /* Fix (category): search matches name, location AND category. Amount stays
-         non-searchable (numbers are not part of the text filter). */
-      return it.name.toLowerCase().indexOf(q) !== -1 ||
-             it.location.toLowerCase().indexOf(q) !== -1 ||
-             it.category.toLowerCase().indexOf(q) !== -1;
+         non-searchable (numbers are not part of the text filter).
+         Fix (column visibility): Location and Category only participate while visible. */
+      if (it.name.toLowerCase().indexOf(q) !== -1) return true;
+      if (colVisible('loc') && it.location.toLowerCase().indexOf(q) !== -1) return true;
+      if (colVisible('category') && it.category.toLowerCase().indexOf(q) !== -1) return true;
+      return false;
     });
   }
   /* Fix (sortable columns): apply the active sort AFTER filtering (never bypasses

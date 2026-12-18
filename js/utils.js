@@ -11,7 +11,7 @@ var el = {};
 ['banner','formTitle','productForm',
  'inpName','nameError','inpLoc','lblName','lblLoc','btnSubmit',
  'inpCategory','lblCategory',
- 'inpSearch','btnSortName','btnSortLoc','btnSortCat','colNameHead','colLocHead','colCategoryHead','listBody','itemCount','btnExport','lblExport','listFoot',
+ 'inpSearch','btnSortName','btnSortLoc','btnSortCat','colNameHead','colLocHead','colCategoryHead','colAmountHead','listBody','itemCount','btnExport','lblExport','listFoot',
  'btnImportTrigger','lblImport','inpImport','overlay','modalTitle','modalText',
  'modalOk','modalCancel','toast','formCard','nameSuggest','disclaimerText',
  'appRoot','bootstrapError','pagination','ghLink','btnToggleAdd','btnCloseForm',
@@ -42,7 +42,9 @@ var el = {};
  /* Fix (auto-save): settings toggle + the manual save button beside the indicator */
  'setAutoSave','lblSetAutoSave','btnSaveNow',
  /* Fix (new category modal) */
- 'catOverlay','catModalTitle','catModalLbl','catModalInput','catModalHint','catModalCancel','catModalSave'
+ 'catOverlay','catModalTitle','catModalLbl','catModalInput','catModalHint','catModalCancel','catModalSave',
+ /* Fix (column visibility): toolbar Columns button + anchored popover */
+ 'btnColumns','lblColumns','columnsPopover','columnsOptions','btnColumnsReset'
 ].forEach(function(id){ el[id] = $(id); });
 
 /* Exports. */
