@@ -23,6 +23,7 @@ On foldables, unfolding from a phone-sized to a wider viewport dismisses the ove
 8. **Mobile cell labels.** On phones (≤700px), list cells carry `data-label` attributes set from existing translation keys (`colName`, `colLoc`, `colCategory`, `amount`). A single CSS rule inside the existing `max-width:700px` block in `css/responsive.css` renders `content: attr(data-label) ": "` before each value, so stacked rows remain readable without column headers. Labels hide in inline edit mode via `.row:not(.editing) > [data-label]`. No emoji, no new translation keys, no desktop changes.
 9. **Column visibility (per depot).** Toolbar **Columns** button opens a non-modal popover with checkboxes for Location, Category, and Amount. Product name is locked visible; the checkbox and actions columns are structural. Preferences stored per depot in `localStorage: depotCatalog.columns` as `{ "<depotId>": { order, hidden } }`. Hiding a column removes its header cell and its row cell; desktop tracks are computed into `--dc-desktop-columns` and mobile areas into `--dc-mobile-areas` on `.list-card`. Hiding the currently sorted column resets sort to none (`aria-sort="none"`). Search matches visible columns only — name always, Location/Category gated on visibility, Amount never searched. Inline edit shows only visible fields; the Enter chain skips hidden fields and hidden values are preserved. Reset ("Show all") clears the active depot's hidden list only. Reordering is **not** implemented, but `order` is stored and respected so a later reorder needs no migration. CSV export/import remains canonical `Name,Location,Category,Amount` regardless of visibility.
 10. **Dated changelog ("Since your last visit").** New root content file `changelog.js` (`window.DEPOT_CHANGELOG` — array of `{ date: ISO, en, tr? }`, newest first, editable by non-technical users) and new module `js/changelog.js` (`DC.changelog`). First load sets a watermark `localStorage['depotCatalog.changelogSeen']` to `max(now, newest entry date)` and shows no popup. Subsequent loads show unseen entries in a `DC.modal.showAlert` popup titled via `changelogTitle` ("Since your last visit" / "Son ziyaretinizden bu yana") with entries as newline-joined `"<local date> — <localized text>"` lines, newest first, OK button (reuses existing `ok` key). On dismiss, watermark advances to `max(now, newest shown entry date)` — `acknowledgeTime()` — so a fresh install never surfaces future-dated seeded entries. Manual gets a `whatsNew` section (13 sections total, between `shortcuts` and `about`) using a new `{ type: "changelog" }` block type that delegates to `DC.changelog.renderInto(container)`. Changelog popup sequences after orientation: if `DC.orientation.isVisible()` at init, the popup is deferred to `DC.changelog.onOrientationDismissed()`, called from a `setTimeout` wrapper in `js/orientation.js` `dismiss()` so it fires after `finalizeDismiss()` on every dismissal path. Init focus gate in `js/app.js`: orientation → changelog popup → search. `DC.expected` 31 → 32; `DC.el` unchanged (164). `changelogWhatsNew` was dropped — the manual section title stays literal like every other section.
+11. Dead-code cleanup (partial). Removed 15 unused alias declarations across items.js, depot.js, icon-picker.js, batch.js, bulk.js, csv.js, inline-edit.js and app.js; deleted the orphan chooseDepotIcon() from js/icon-picker.js; removed orphan translation keys shortcutsTitle and ksClose from translations.js; removed the empty untracked state/ directory. CSV dead code (Section 6.1) deliberately deferred — the optional-Category product decision is still open. No behavior change; 44/44 smoke checks passed.
 
 ---
 
@@ -33,7 +34,7 @@ On foldables, unfolding from a phone-sized to a wider viewport dismisses the ove
 | File | Lines | Purpose |
 |---|---|---|
 | `index.html` | ~570 | Markup: head (3 pre-paint inline scripts, 13 CSS links), header, `<main>`, footer, overlays, 29 `<script src>`, bootstrap guard. |
-| `translations.js` | ~660 | `window.DEPOT_LANGUAGES` — 281 string keys per language (274 UI + 7 manual chrome). |
+| `translations.js` | ~660 | `window.DEPOT_LANGUAGES` — 279 string keys per language (272 UI + 7 manual chrome). |
 | `manual.js` | ~475 | `window.DEPOT_MANUAL` — 13 sections per language (EN + TR), supported block types only. Editable by non-technical users. |
 | `changelog.js` | ~15 | `window.DEPOT_CHANGELOG` — dated entries (EN + TR), newest first. Editable by non-technical users. |
 | `README.md` | — | File map, feature list, usage, translations editing guide, deploy, data notes. Kept current. |
@@ -87,8 +88,6 @@ Previous 28 plus **`manual.js`** (405 lines), **`orientation.js`**, **`columns.j
 | `batch.js` | Page-scoped multi-select, select-all tri-state, delete-selected. |
 | `bulk.js` | Three-step bulk edit; `mergeDuplicates()` (lowest id kept, amounts summed). |
 | `app.js` | All event wiring + `init()`. `?` button → `DC.manual.open()`; `?` key → `DC.manual.open('shortcuts')`; Escape → manual close. |
-
-Also present: an empty, untracked `state/` directory at the repo root — leftover, unreferenced.
 
 ---
 
@@ -199,13 +198,13 @@ window.DEPOT_LANGUAGES = [
 ];
 ```
 
-- **281 keys per language** (274 UI + 7 manual chrome).
+- **279 keys per language** (272 UI + 7 manual chrome).
 - **Resolution:** active language → English → the key itself. `t()` handles `{placeholder}` substitution; missing params leave braces visible rather than printing `undefined`.
 - **`appName` is load-bearing:** visible name and the sentinel `languagesValid()` checks.
 - **Wiring:** `document.documentElement.lang` and `document.title` set in `applyStaticText()`. `setLang()` persists, clears `editingId`, re-renders. Language switch re-localizes the open manual (via `applyText()`) and the open settings dialog.
 - **Default/fallback:** English. Turkish used only when saved preference or device language is Turkish.
 - **Deliberately not translated:** two bootstrap error strings, `'------'`, `'-'`, `'📦'`, `'2026 sekodev'`.
-- **Known orphan keys retained (do not use, do not delete):** `shortcutsTitle`, `ksClose` — their old modal usages were removed. Verified as the only orphans.
+- **No orphan keys.** `shortcutsTitle` and `ksClose` were removed in the dead-code cleanup pass; both had zero call sites.
 
 **Manual content:** in `manual.js`, not `translations.js`. Structure:
 
@@ -260,10 +259,7 @@ Supported block types: `p`, `steps`, `list`, `note`, `warning`, `shortcuts`, `ch
 ## 6. Features partially implemented (real but incomplete)
 
 1. **CSV "optional Category" is unreachable dead code.** `analyzeCsvImport` keeps `catIdx === -1` branches and sets `catIdx = 2`, but the preceding header check demands exactly `['name','location','category','amount']` and `header.length === 4`. The "absent column" path can never run. Behaviour exists on paper only.
-2. **8 modules carry dead aliases from the auto-save refactor.** `items.js`, `depot.js`, `icon-picker.js`, `batch.js`, `bulk.js` still alias `persist` and `snapshotCurrentData`; `csv.js` and `inline-edit.js` still alias `snapshotCurrentData`. All now call `DC.store.save()`. `app.js` aliases `setLang` without using it. ~11 unused captured references. (Manual scope explicitly excluded cleanup.)
-3. **`chooseDepotIcon()` orphan.** `icon-picker.js` — documented but superseded; nothing calls it and it isn't exported.
-4. **Orphan translation keys.** `shortcutsTitle` and `ksClose` remain in `translations.js` but have no usages. Retained deliberately per the "do not edit existing translation content" constraint.
-5. **`DC.el` count history.** Original context recorded 143. The manual plan predicted 144; Act measured **150** as the actual baseline. Manual work brought it to 154; orientation work brought it to 158; columns work brought it to **164** (current). Live verification at every Act found 0 duplicates and 0 dangling, and the changelog work verified `Object.keys(DC.el)` was byte-identical before/after at 164 — so the current 164 is trustworthy. The original 143 was likely a stale reading — the root cause of the 143-vs-150 gap was never investigated. Worth a 30-second check if it matters again: `Object.keys(DC.el).filter(k => !document.getElementById(k)).length` should be 0.
+2. **`DC.el` count history.** Original context recorded 143. The manual plan predicted 144; Act measured **150** as the actual baseline. Manual work brought it to 154; orientation work brought it to 158; columns work brought it to **164** (current). Live verification at every Act found 0 duplicates and 0 dangling, and the changelog work verified `Object.keys(DC.el)` was byte-identical before/after at 164 — so the current 164 is trustworthy. The original 143 was likely a stale reading — the root cause of the 143-vs-150 gap was never investigated. Worth a 30-second check if it matters again: `Object.keys(DC.el).filter(k => !document.getElementById(k)).length` should be 0.
 
 ---
 
@@ -292,7 +288,7 @@ Supported block types: `p`, `steps`, `list`, `note`, `warning`, `shortcuts`, `ch
 5. **`beforeunload` wording** is browser-controlled and cannot be localized — accepted limitation.
 6. **Bulk edit's empty-Category = clear** is deliberate and mirrors Location, but "leave category alone" and "clear category" are one checkbox apart. Undocumented nuance.
 7. **Merge semantics in bulk edit** (lowest id kept, amounts summed) are irreversible and not previewed as counts-of-loss. Implemented, but not stated as policy.
-8. **DC.el baseline measurement discrepancy** (see §6.5). Not a defect, but the cause of the 6-entry gap between the plan's static count and Act's measured count is unexplained.
+8. **DC.el baseline measurement discrepancy** (see §6.2). Not a defect, but the cause of the 6-entry gap between the plan's static count and Act's measured count is unexplained.
 
 ---
 
@@ -306,6 +302,7 @@ Supported block types: `p`, `steps`, `list`, `note`, `warning`, `shortcuts`, `ch
 - Mobile cell labels: headless viewport resize covers everything structural (media query activation, attribute presence, edit-mode suppression, language-switch re-localization, overflow at 360px). Real-device gap: iOS VoiceOver double-announcement on the Amount cell (the `.sr-only` span and the new `::before` could both fire). Manual iPhone check settles it.
 - Column visibility: computed grid templates (`--dc-desktop-columns` on `.list-head`/`.row`, `--dc-mobile-areas` at `max-width:700px`) are the thing to assert, not just that cells are absent — `display:none` alone would leave empty tracks. The registry's `loc ↔ location` and `category ↔ cat` mappings are deliberate and worth guarding in tests. Escape priority is modal → columns popover → depot menu; clicking Settings is an outside click and closes the popover by design, so a "language switch while open" test must use the language API, not the Settings dialog.
 - Changelog: the watermark uses `acknowledgeTime() = max(now, newest listed entry)` — without it, a fresh install with a future-dated seeded entry would falsely surface the whole history. Verify by clearing storage and confirming no popup even when the newest entry date is ahead of the device clock. Dismissal advances the watermark the same way. For testing "unseen" reliably, seed a far-future watermark (`2030-01-01T00:00:00.000Z`), not `new Date().toISOString()` — the latter can be behind a seeded entry date and cause a spurious popup in the test.
+- Dead-code cleanup pass: after this pass, the only remaining known dead items in the codebase are the CSV optional-Category branches (Section 6.1) and DC.el count history (Section 6.2 — now a historical note).
 
 ---
 

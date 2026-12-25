@@ -12,13 +12,11 @@ var el = DC.el;
 var getFilteredItems = DC.search.getFilteredItems;
 var hideSuggestions = DC.input.hideSuggestions;
 var parseAmount = DC.validate.parseAmount;
-var persist = DC.store.persist;
 var render = DC.list.render;
 var setInvalid = DC.validate.setInvalid;
 var showAlert = DC.modal.showAlert;
 var showSaveIndicator = DC.store.showSaveIndicator;
 var showToast = DC.modal.showToast;
-var snapshotCurrentData = DC.backup.snapshotCurrentData;
 var state = DC.state;
 var t = DC.i18n.t;
 

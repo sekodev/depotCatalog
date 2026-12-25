@@ -8,9 +8,7 @@ DC.icons = DC.icons || {};
 var announce = DC.announce.announce;
 var applyFavicon = DC.favicon.applyFavicon;
 var el = DC.el;
-var persist = DC.store.persist;
 var showSaveIndicator = DC.store.showSaveIndicator;
-var snapshotCurrentData = DC.backup.snapshotCurrentData;
 var state = DC.state;
 var t = DC.i18n.t;
 
@@ -145,12 +143,6 @@ function closeIconPicker(){
   var back = el.btnDepotIcon || iconPickerReturnFocus;
   iconPickerReturnFocus = null;
   if (back && back.focus){ try { back.focus(); } catch(e){} }
-}
-function chooseDepotIcon(emoji){
-  /* Superseded by selectPendingIcon + savePendingIcon (Fix: icon picker save/cancel);
-     kept as a thin apply helper so the two-phase flow stays the only entry point. */
-  iconPickerPending = emoji;
-  savePendingIcon();
 }
 function iconPickerKeydown(ev){
   if (ev.key === 'Tab'){

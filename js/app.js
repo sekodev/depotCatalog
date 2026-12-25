@@ -78,7 +78,6 @@ var resetForm = DC.items.resetForm;
 var saveCategoryModal = DC.category.saveCategoryModal;
 var savePendingIcon = DC.icons.savePendingIcon;
 var setInvalid = DC.validate.setInvalid;
-var setLang = DC.i18n.setLang;
 var settingsTabTrap = DC.settings.settingsTabTrap;
 var setupCategorySelect = DC.category.setupCategorySelect;
 var showToast = DC.modal.showToast;

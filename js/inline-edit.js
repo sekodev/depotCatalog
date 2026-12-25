@@ -11,13 +11,11 @@ var autoCapitalizeFirst = DC.input.autoCapitalizeFirst;
 var findById = DC.items.findById;
 var makeCheckCell = DC.list.makeCheckCell;
 var parseAmount = DC.validate.parseAmount;
-var persist = DC.store.persist;
 var renderList = DC.list.renderList;
 var setInvalid = DC.validate.setInvalid;
 var showAlert = DC.modal.showAlert;
 var showSaveIndicator = DC.store.showSaveIndicator;
 var showToast = DC.modal.showToast;
-var snapshotCurrentData = DC.backup.snapshotCurrentData;
 var state = DC.state;
 var t = DC.i18n.t;
 
