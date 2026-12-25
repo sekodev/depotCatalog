@@ -35,6 +35,7 @@ window.DC.expected = [
   'icons',
   'shortcuts',
   'manual',
+  'changelog',
   'orientation',
   'batch',
   'bulk',

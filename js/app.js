@@ -562,8 +562,16 @@ function init(){
   DC.orientation.init();
   render();
   applyFavicon(); // Fix (depot icon picker): favicon from the active depot's emoji on load
-  /* Do not steal focus from the first-load hint; normal loads still focus search. */
-  if (!DC.orientation.isVisible()){
+  /* Fix (changelog): focus order is the orientation hint, then the "Since your last visit"
+     popup, then the search box. The extra namespace guard keeps a missing module from
+     throwing before the bootstrap guard can report anything. */
+  var orientationShowing = DC.orientation.isVisible();
+  var changelogPending = false;
+  if (!orientationShowing && DC.changelog && DC.changelog.maybeShow){
+    changelogPending = Boolean(DC.changelog.maybeShow());
+  }
+  /* Do not steal focus from either first-load surface; normal loads still focus search. */
+  if (!orientationShowing && !changelogPending){
     try { el.inpSearch.focus(); } catch(e){} // start typing a search right away
   }
 }

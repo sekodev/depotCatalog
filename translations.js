@@ -359,7 +359,10 @@ window.DEPOT_LANGUAGES = [
       orientAriaLabel: "Orientation hint",
       /* Fix (column visibility): toolbar Columns button + popover reset */
       columnsButton: "Columns",
-      columnsReset: "Show all"
+      columnsReset: "Show all",
+      /* Fix (changelog): title of the "Since your last visit" popup. The manual's What's new
+         section title lives in manual.js, like every other manual section title. */
+      changelogTitle: "Since your last visit"
     }
   },
   /* ------------------ TÜRKÇE ------------------ */
@@ -685,7 +688,10 @@ window.DEPOT_LANGUAGES = [
       orientAriaLabel: "Ekran yönü ipucu",
       /* Fix (column visibility): araç çubuğu Sütunlar düğmesi + açılır pencere sıfırlama */
       columnsButton: "Sütunlar",
-      columnsReset: "Tümünü göster"
+      columnsReset: "Tümünü göster",
+      /* Fix (changelog): "Son ziyaretinizden bu yana" penceresinin başlığı. Kılavuzdaki
+         Yenilikler bölümünün başlığı, diğer tüm bölüm başlıkları gibi manual.js içindedir. */
+      changelogTitle: "Son ziyaretinizden bu yana"
     }
   }
 

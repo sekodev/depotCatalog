@@ -15,7 +15,7 @@ var t = DC.i18n.t;
    that data, then renders it. Nothing is stored: opening the manual never writes
    to localStorage and never changes catalog data. */
 var MANUAL = window.DEPOT_MANUAL;
-var BLOCK_TYPES = ['p', 'steps', 'list', 'note', 'warning', 'shortcuts', 'table'];
+var BLOCK_TYPES = ['p', 'steps', 'list', 'note', 'warning', 'shortcuts', 'changelog', 'table'];
 var MOBILE_QUERY = '(max-width:700px)'; // the same breakpoint css/responsive.css uses
 
 var available = false;       // manual content loaded and valid
@@ -48,7 +48,7 @@ function validBlock(b){
         if (!isStringArray(b.rows[r])) return false;
       }
       return true;
-    default: // 'shortcuts' carries no text of its own (it reuses shortcuts.js)
+    default: // 'shortcuts' and 'changelog' carry no text of their own (rendered by their own modules)
       return true;
   }
 }
@@ -256,6 +256,14 @@ function renderBlock(b){
       node = document.createElement('div');
       node.className = 'manual-shortcuts';
       if (DC.shortcuts && DC.shortcuts.renderInto) DC.shortcuts.renderInto(node);
+      return node;
+    case 'changelog':
+      /* The dated changelog is rendered by changelog.js from the root changelog.js file,
+         looked up at call time (manual.js loads before js/changelog.js), so there is one
+         editable list of entries. */
+      node = document.createElement('div');
+      node.className = 'manual-changelog';
+      if (DC.changelog && DC.changelog.renderInto) DC.changelog.renderInto(node);
       return node;
     default:
       return null;

@@ -31,6 +31,7 @@
         { type: "steps",   items: ["First", "Second"] }   // numbered
         { type: "list",    items: ["One", "Two"] }        // bulleted
         { type: "shortcuts" }                             // keyboard cheat sheet
+        { type: "changelog" }                             // dated "What's new" list
         { type: "table",   head: ["A", "B"], rows: [["1", "2"]] }
 
    4. {app} is replaced automatically with the app name in the
@@ -237,6 +238,13 @@ window.DEPOT_MANUAL = [
         ]
       },
       {
+        id: "whatsNew",
+        title: "What's new",
+        blocks: [
+          { type: "changelog" }
+        ]
+      },
+      {
         id: "about",
         title: "About",
         blocks: [
@@ -439,6 +447,13 @@ window.DEPOT_MANUAL = [
         blocks: [
           { type: "p", text: "Uygulamanın desteklediği tüm klavye kısayolları:" },
           { type: "shortcuts" }
+        ]
+      },
+      {
+        id: "whatsNew",
+        title: "Yenilikler",
+        blocks: [
+          { type: "changelog" }
         ]
       },
       {

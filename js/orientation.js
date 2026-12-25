@@ -156,7 +156,11 @@ function dismiss(){
   rememberDismissed();
   el.orientOverlay.classList.remove('orient-visible');
   clearTimeout(fadeTimer);
-  fadeTimer = setTimeout(finalizeDismiss, FADE_MS);
+  fadeTimer = setTimeout(function(){
+    finalizeDismiss();
+    /* Fix (changelog): the "Since your last visit" popup waits until the hint is gone. */
+    if (DC.changelog && DC.changelog.onOrientationDismissed) DC.changelog.onOrientationDismissed();
+  }, FADE_MS);
   return true;
 }
 function isVisible(){

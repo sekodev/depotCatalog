@@ -8,9 +8,10 @@ A dependency-free static web app (plain HTML/CSS/JS, **no build step**) for cata
 |---|---|
 | `index.html` | Page structure: head, markup, the three pre-paint scripts (favicon / theme / scales) and the bootstrap guard |
 | `css/` | 14 stylesheets, linked in the original source order: `base`, `layout`, `list`, `toolbar`, `modals`, `forms`, `footer`, `depot`, `shortcuts`, `manual`, `orientation`, `a11y`, `pagination`, `responsive` |
-| `js/` | 31 classic scripts sharing one `DC` namespace: `namespace`, `constants`, `utils`, `state`, `i18n`, `columns`, `announcer`, `modals`, `store`, `backup`, `theme`, `favicon`, `input`, `validation`, `search`, `pagination`, `list`, `sort`, `items`, `inline-edit`, `category`, `csv`, `settings`, `depot`, `icon-picker`, `shortcuts`, `manual`, `orientation`, `batch`, `bulk`, `app` |
+| `js/` | 32 classic scripts sharing one `DC` namespace: `namespace`, `constants`, `utils`, `state`, `i18n`, `columns`, `announcer`, `modals`, `store`, `backup`, `theme`, `favicon`, `input`, `validation`, `search`, `pagination`, `list`, `sort`, `items`, `inline-edit`, `category`, `csv`, `settings`, `depot`, `icon-picker`, `shortcuts`, `manual`, `changelog`, `orientation`, `batch`, `bulk`, `app` |
 | `translations.js` | **All user-facing texts** (Turkish + English). Editable by non-technical users — see below |
 | `manual.js` | **All in-app manual texts** (Turkish + English), as plain data — see below |
+| `changelog.js` | **Dated changelog entries** (Turkish + English), as plain data — see below |
 | `assets/icon.png` | Fallback app icon (the dynamic emoji favicon replaces it when a depot icon is set) |
 
 The scripts are plain `<script src>` files (no ES modules, no bundler) so the app keeps working both from `file://` and from GitHub Pages. `js/namespace.js` creates `window.DC` and the `DC.expected` manifest that the bootstrap guard checks.
@@ -37,7 +38,8 @@ The scripts are plain `<script src>` files (no ES modules, no bundler) so the ap
 - **Maintenance**: **Settings → Clear backup history** deletes all snapshots without changing catalog data, depot icons, or preferences, and without creating a replacement snapshot. **Settings → Clear all data** asks for confirmation, resets the catalog to one empty default depot, removes depot icons and all snapshots, and persists the cleared state without writing a snapshot; language, theme, and font/icon-size preferences are kept
 - **i18n**: English is the default and fallback. Turkish is selected by a saved Turkish preference or, when no preference is saved, by Turkish device-language detection; other cases fall back to English, as do missing translation strings. Switch language inside the settings dialog
 - **Settings** (⚙️ gear, right of the theme toggle): choose the language, the base **font size** (Small 90% / Normal 100% / Large 115% / Extra Large 130%) and the **icon size** (same four steps, applied to row actions, toolbar arrows, pagination arrows, theme and gear icons — not to the depot icon, which follows the title size); each change applies live, is announced to screen readers and is remembered in `localStorage` (`depotCatalog.lang` / `depotCatalog.fontScale` / `depotCatalog.iconScale`, applied before first paint to avoid a flash). The same dialog contains the auto-save toggle and the recovery/maintenance actions; **Reset to defaults** asks for confirmation, flushes pending changes first, restores the device-detected language using the same English/Turkish rule, returns font and icon sizes to Normal, and turns auto-save ON
-- **In-app manual**: the header **?** button, or pressing **?**, opens a full manual — a contents list and 12 sections covering search, adding, editing, bulk actions, sorting, depots, CSV, saving and recovery, settings, the keyboard shortcuts and about. The old keyboard-shortcut cheat sheet is now the **Keyboard shortcuts** section, so there is only one copy of those texts. On phones the manual shows the contents first and then one section at a time with a **Back** button. The manual text lives in `manual.js` (see below); if that file is missing or invalid the app keeps working and the ? button reports that the manual is unavailable.
+- **In-app manual**: the header **?** button, or pressing **?**, opens a full manual — a contents list and 13 sections covering search, adding, editing, bulk actions, sorting, depots, CSV, saving and recovery, settings, the keyboard shortcuts, what's new and about. The old keyboard-shortcut cheat sheet is now the **Keyboard shortcuts** section, so there is only one copy of those texts. On phones the manual shows the contents first and then one section at a time with a **Back** button. The manual text lives in `manual.js` (see below); if that file is missing or invalid the app keeps working and the ? button reports that the manual is unavailable.
+- **Changelog**: a changelog file (`changelog.js`) records shipped changes; a “Since your last visit” popup shows entries added since the last acknowledged visit, and the manual has a “What’s new” section listing all entries. Nothing is versioned or fetched: the entries are plain data in `changelog.js` and the last acknowledged visit is one local timestamp.
 - **Orientation hint**: On phone-sized touch devices, a tap-to-dismiss orientation hint appears once per browser session; it does not appear on tablets or iPads, which already render the desktop layout. The mobile breakpoint is 700px; unfolded foldables therefore get the desktop layout, and the orientation hint dismisses when the device unfolds.
 - **Privacy**: all prompts are custom in-app modals; footer shows "All data is stored locally on your device."
 - **Responsive**: desktop and mobile; dark mode follows OS setting. On mobile (≤700px), list cells show a muted inline label (Name, Location, Category, Amount) before each value, using the existing translation keys.
@@ -98,7 +100,17 @@ Open `translations.js` in any text editor. Each language is one block:
 
 ## Editing the user manual (manual.js)
 
-The manual opened by **?** is plain data in `manual.js` in the project root: one block per language, each holding a list of named sections built from a few simple block types (`p`, `steps`, `list`, `note`, `warning`, `table`, `shortcuts`). English must stay first and must keep its `quickStart` section, and the section `id`s must be identical in every language because the **?** key opens the `shortcuts` section by id. The comment block at the top of the file documents the whole format. If `manual.js` is missing or invalid, the app keeps working, the ? button is disabled, and its label comes from the `manualUnavailable` string in `translations.js`.
+The manual opened by **?** is plain data in `manual.js` in the project root: one block per language, each holding a list of named sections built from a few simple block types (`p`, `steps`, `list`, `note`, `warning`, `table`, `shortcuts`, `changelog`). English must stay first and must keep its `quickStart` section, and the section `id`s must be identical in every language because the **?** key opens the `shortcuts` section by id. The `changelog` block renders the dated list from `changelog.js` (the same data as the start-up popup). The comment block at the top of the file documents the whole format. If `manual.js` is missing or invalid, the app keeps working, the ? button is disabled, and its label comes from the `manualUnavailable` string in `translations.js`.
+
+## Editing the changelog (changelog.js)
+
+`changelog.js` in the project root holds the dated changelog as plain data — one block per entry, with an ISO `date`, a required English `en` text and an optional Turkish `tr` text (when `tr` is missing or empty, Turkish readers see the English text):
+
+```js
+{ date: "2026-12-25T14:30:00Z", en: "English text.", tr: "Türkçe metin." }
+```
+
+Entries are always sorted newest first. A reader sees an entry in the **“Since your last visit”** popup only when its date is newer than the last visit acknowledged on this device (`depotCatalog.changelogSeen`), while the manual's **What's new** section always lists every valid entry. On a first visit the timestamp is created without opening the popup, so the full history is never shown at once. Nothing is versioned, fetched, or served from anywhere. If `changelog.js` is missing or broken, the app keeps working: the popup never opens and the manual section shows the normal empty-section note.
 
 ## Deploy to GitHub Pages
 
@@ -135,6 +147,7 @@ The site will be live at `https://<user>.github.io/depotCatalog/`.
 | `depotCatalog.iconScale` | Icon scale (`small`, `normal`, `large`, or `xl`) |
 | `depotCatalog.pageSize` | Page size (`"5"`, `"10"`, `"15"`, or `"20"`) |
 | `depotCatalog.columns` | Per-depot stock-list column view preferences: `{ "<depotId>": { order: [...], hidden: [...] } }` (validated on read; missing = all visible) |
+| `depotCatalog.changelogSeen` | ISO timestamp, initialized on the first visit and advanced when the “Since your last visit” popup is dismissed |
 
 *Documentation last updated 2026-12-04 for the implementation through commit `b964ae3` (`b964ae39d9a7f5945299257f7d92cd84a5564add`).*
 
