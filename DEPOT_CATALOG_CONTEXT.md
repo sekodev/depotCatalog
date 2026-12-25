@@ -19,11 +19,11 @@
 6. **LICENSE corrected.** Verified as **Unlicense / public domain**, not "MIT-style" as the previous snapshot claimed. About section reflects this.
 7. **Orientation hint (phones only).** New `js/orientation.js` + `css/orientation.css`. On phone-sized touch devices (coarse pointer + short side < 600), a full-screen tap-to-dismiss overlay appears at first load, once per browser session. Portrait shows "rotate for desktop view" and landscape shows "rotate for mobile view", each with a **2D** phone rotation in one continuous eased move toward the target orientation — no mid-leg pause, no 3D lean, **5-second duration per leg**. Rotating the device while visible **dismisses** the hint; the message never flips to the opposite orientation. Runs **regardless of the OS `prefers-reduced-motion` setting** — an explicit design decision, not an oversight. Not shown on tablets or iPads. Dismissal key: `sessionStorage: depotCatalog.orientDismissed`.
 On foldables, unfolding from a phone-sized to a wider viewport dismisses the overlay immediately (the `!isPhoneLike()` check in `onViewportChange()`). Folding back returns to mobile layout without re-showing the overlay (session-dismissed state persists). The mobile breakpoint is 700px; unfolded foldables therefore get the desktop layout.
-**Dated changelog ("Since your last visit")** — new content file `changelog.js` (`window.DEPOT_CHANGELOG`, `{ date: ISO, en, tr? }`, newest first) and `DC.changelog`. First load writes watermark `localStorage['depotCatalog.changelogSeen'] = max(now, newest entry date)` and shows no popup. Later loads show unseen entries in a `DC.modal.showAlert` popup titled `changelogTitle` ("Since your last visit" / "Son ziyaretinizden bu yana") with entries as newline-joined `"<local date> — <localized text>"` lines, newest first, OK button (reuses existing `ok`). On dismiss the watermark advances to `max(now, newest shown entry)`. `acknowledgeTime()` handles future-dated entries so fresh-install never surfaces them. Changelog popup sequences after orientation: if `DC.orientation.isVisible()` at init, popup defers to `DC.changelog.onOrientationDismissed()` (called from a `setTimeout` wrapper in `js/orientation.js` `dismiss()`). Init focus gate: orientation → changelog popup → search. Manual "What's new" section lists all entries via `{ type: "changelog" }` block; re-localizes on language switch via `renderSection(sec, false)`. `DC.expected` 31 → 32; `DC.el` unchanged at 164. `changelogWhatsNew` was dropped — the manual section title stays literal in `manual.js`.
 8. **Mobile cell labels.** On phones (≤700px), list cells carry `data-label` attributes set from existing translation keys (`colName`, `colLoc`, `colCategory`, `amount`). A single CSS rule inside the existing `max-width:700px` block in `css/responsive.css` renders `content: attr(data-label) ": "` before each value, so stacked rows remain readable without column headers. Labels hide in inline edit mode via `.row:not(.editing) > [data-label]`. No emoji, no new translation keys, no desktop changes.
 9. **Column visibility (per depot).** Toolbar **Columns** button opens a non-modal popover with checkboxes for Location, Category, and Amount. Product name is locked visible; the checkbox and actions columns are structural. Preferences stored per depot in `localStorage: depotCatalog.columns` as `{ "<depotId>": { order, hidden } }`. Hiding a column removes its header cell and its row cell; desktop tracks are computed into `--dc-desktop-columns` and mobile areas into `--dc-mobile-areas` on `.list-card`. Hiding the currently sorted column resets sort to none (`aria-sort="none"`). Search matches visible columns only — name always, Location/Category gated on visibility, Amount never searched. Inline edit shows only visible fields; the Enter chain skips hidden fields and hidden values are preserved. Reset ("Show all") clears the active depot's hidden list only. Reordering is **not** implemented, but `order` is stored and respected so a later reorder needs no migration. CSV export/import remains canonical `Name,Location,Category,Amount` regardless of visibility.
 10. **Dated changelog ("Since your last visit").** New root content file `changelog.js` (`window.DEPOT_CHANGELOG` — array of `{ date: ISO, en, tr? }`, newest first, editable by non-technical users) and new module `js/changelog.js` (`DC.changelog`). First load sets a watermark `localStorage['depotCatalog.changelogSeen']` to `max(now, newest entry date)` and shows no popup. Subsequent loads show unseen entries in a `DC.modal.showAlert` popup titled via `changelogTitle` ("Since your last visit" / "Son ziyaretinizden bu yana") with entries as newline-joined `"<local date> — <localized text>"` lines, newest first, OK button (reuses existing `ok` key). On dismiss, watermark advances to `max(now, newest shown entry date)` — `acknowledgeTime()` — so a fresh install never surfaces future-dated seeded entries. Manual gets a `whatsNew` section (13 sections total, between `shortcuts` and `about`) using a new `{ type: "changelog" }` block type that delegates to `DC.changelog.renderInto(container)`. Changelog popup sequences after orientation: if `DC.orientation.isVisible()` at init, the popup is deferred to `DC.changelog.onOrientationDismissed()`, called from a `setTimeout` wrapper in `js/orientation.js` `dismiss()` so it fires after `finalizeDismiss()` on every dismissal path. Init focus gate in `js/app.js`: orientation → changelog popup → search. `DC.expected` 31 → 32; `DC.el` unchanged (164). `changelogWhatsNew` was dropped — the manual section title stays literal like every other section.
 11. Dead-code cleanup (partial). Removed 15 unused alias declarations across items.js, depot.js, icon-picker.js, batch.js, bulk.js, csv.js, inline-edit.js and app.js; deleted the orphan chooseDepotIcon() from js/icon-picker.js; removed orphan translation keys shortcutsTitle and ksClose from translations.js; removed the empty untracked state/ directory. CSV dead code (Section 6.1) deliberately deferred — the optional-Category product decision is still open. No behavior change; 44/44 smoke checks passed.
+12. **Per-item added/modified dates.** Each item now has `dateAdded: string|null` and `dateModified: string|null` (ISO 8601 UTC with milliseconds). Old items have `null` — no backfill. Displayed as date-only via `Intl.DateTimeFormat(state.lang, { year: 'numeric', month: 'short', day: 'numeric' })`; `null` shows `-`. Both are toggleable, sortable columns (registry entries `dateAdded`, `dateModified`; desktop track `1.4fr` each; mobile areas `dateAdded`, `dateModified`). Sortable with nulls to the end in both asc and desc. **Eager model:** both set to the same timestamp at creation; `dateModified` updates on inline edit save only if at least one field value actually changed, on bulk edit apply only for items with an actual change, on bulk merge (survivor keeps its `dateAdded`, gets `dateModified = now`), and on category dropdown change (through inline-edit change detection — `js/category.js` unchanged). `js/search.js` delegates sort comparison to `DC.sort.compareItems` (one-line change; filtering untouched). CSV export is 6 columns: `Name,Location,Category,Amount,DateAdded,DateModified`. CSV import accepts 4-, 5-, or 6-column headers: 4 → both null; 5 → `dateModified = dateAdded` (eager); 6 → both parsed independently; empty/invalid `DateModified` with valid `DateAdded` → `dateModified = dateAdded`; empty `DateAdded` with valid `DateModified` → `dateAdded = null, dateModified = preserved` (edited old item round-trip). Dates canonicalize to `new Date(Date.parse(v)).toISOString()` at every storage/import boundary; invalid dates become `null` without rejecting rows. Dates are not searched. `DC.expected` unchanged at 32; `DC.el` 164 → 168.
 
 ---
 
@@ -34,7 +34,7 @@ On foldables, unfolding from a phone-sized to a wider viewport dismisses the ove
 | File | Lines | Purpose |
 |---|---|---|
 | `index.html` | ~570 | Markup: head (3 pre-paint inline scripts, 13 CSS links), header, `<main>`, footer, overlays, 29 `<script src>`, bootstrap guard. |
-| `translations.js` | ~660 | `window.DEPOT_LANGUAGES` — 279 string keys per language (272 UI + 7 manual chrome). |
+| `translations.js` | ~660 | `window.DEPOT_LANGUAGES` — 281 string keys per language (274 UI + 7 manual chrome). |
 | `manual.js` | ~475 | `window.DEPOT_MANUAL` — 13 sections per language (EN + TR), supported block types only. Editable by non-technical users. |
 | `changelog.js` | ~15 | `window.DEPOT_CHANGELOG` — dated entries (EN + TR), newest first. Editable by non-technical users. |
 | `README.md` | — | File map, feature list, usage, translations editing guide, deploy, data notes. Kept current. |
@@ -58,7 +58,7 @@ Previous 28 plus **`manual.js`** (405 lines), **`orientation.js`**, **`columns.j
 |---|---|
 | `namespace.js` | Creates `window.DC` and `DC.expected` — now **32 modules**. |
 | `constants.js` | `DC.const`: storage keys and limits. Includes the new page-size key. |
-| `utils.js` | `$()` + `DC.el` — **164-entry DOM ref table**, 0 dangling, 0 duplicates. |
+| `utils.js` | `$()` + `DC.el` — **168-entry DOM ref table**, 0 dangling, 0 duplicates. |
 | `state.js` | The single mutable `state` object; `syncItemsRef` re-points `state.items` at the active depot. |
 | `i18n.js` | `languagesValid`, `getLang`, `detectLang` (saved → device → `en`), `t()` with `{placeholder}` + `en` fallback, `setLang`. |
 | **`columns.js`** | **New.** `DC.columns` — column registry (name locked; `loc` ↔ `location`; `category` ↔ mobile area `cat`; `amount`), validated per-depot preferences in `depotCatalog.columns`, visibility/order API, popover rendering, grid-template computation, `pruneDepot()` on depot delete. |
@@ -101,7 +101,7 @@ Previous 28 plus **`manual.js`** (405 lines), **`orientation.js`**, **`columns.j
   `translations → manual (content) → changelog (content) → namespace → constants → utils → state → i18n → columns → announcer → modals → store → backup → theme → favicon → input → validation → search → pagination → list → sort → items → inline-edit → category → csv → settings → depot → icon-picker → shortcuts → manual (renderer) → changelog (renderer) → orientation → batch → bulk → app`
 - **Load-time aliasing** (`var x = DC.ns.x`) is the norm, with **call-time forward references** used where a module must reach a later one. Manual integration follows the same pattern: `list.js` loads before `js/manual.js`, so `applyStaticText()` uses `if (DC.manual && DC.manual.applyText) DC.manual.applyText();`.
 - **Two-layer state.** `state.depots[]` is the truth; `state.items` is a live alias of the active depot's array.
-- **One DOM ref table.** `DC.el` — **164 entries**, 0 dangling, 0 duplicates. Modules never re-query by id.
+- **One DOM ref table.** `DC.el` — **168 entries**, 0 dangling, 0 duplicates. Modules never re-query by id.
 - **One filter/sort pipeline.** `DC.search.getFilteredItems()`.
 - **One re-render entry point.** `DC.list.render()` = `applyStaticText()` + `renderList()`.
 - **Four pre-paint inline scripts** in `<head>`.
@@ -138,7 +138,7 @@ filter, sort{key,dir}, selectedIds{}, editingId, lang,
 fontScale, iconScale, page, pageSize
 ```
 
-`Item = { id:number, name:string, location:string, amount:non-negative-integer, category:string }`
+`Item = { id:number, name:string, location:string, amount:non-negative-integer, category:string, dateAdded:string|null, dateModified:string|null }`
 
 Transient (never persisted): `filter`, `sort`, `selectedIds`, `editingId`, `page`. **`pageSize` is now persisted.**
 
@@ -180,10 +180,10 @@ Per-tab, per-session only. Not persisted across tab close or browser restart. Wr
 **Manual CSV** — filename `depotCatalog_{sanitized depot name}_D{DDMMYY}_T{HHMM}.csv`, UTF-8 **with BOM**, CRLF. Optional first line `# depotIcon:<emoji>` only for a custom icon, then header exactly:
 
 ```
-Name,Location,Category,Amount
+Name,Location,Category,Amount,DateAdded,DateModified
 ```
 
-Import: RFC-4180-style parser; optional icon line consumed; header must match in that order; rows classified valid/duplicate/missing-name; bad/empty Amount defaults to 1 and is counted. Import **appends** and never overwrites; a transported icon does overwrite.
+Import: RFC-4180-style parser; optional icon line consumed; header must match the 4 required columns in order, with optional trailing `DateAdded` and `DateModified` columns (4-, 5-, or 6-column headers accepted; old 4-column files still import with null dates). 5-column files set `dateModified = dateAdded` (eager); 6-column files parse both independently, mirror on empty/invalid `DateModified` when `DateAdded` is valid, and preserve a valid `DateModified` even when `DateAdded` is empty (edited-old-item round-trip). Rows classified valid/duplicate/missing-name; bad/empty Amount defaults to 1 and is counted; invalid dates become null without rejection. Import **appends** and never overwrites; a transported icon does overwrite.
 
 ---
 
@@ -193,12 +193,12 @@ Import: RFC-4180-style parser; optional icon line consumed; header must match in
 
 ```js
 window.DEPOT_LANGUAGES = [
-  { code: "en", label: "English", strings: { appName: "Depot Catalog", /* …280 keys */ } },
-  { code: "tr", label: "Türkçe",  strings: { appName: "Depo Katalog",  /* …280 keys */ } }
+  { code: "en", label: "English", strings: { appName: "Depot Catalog", /* …281 keys */ } },
+  { code: "tr", label: "Türkçe",  strings: { appName: "Depo Katalog",  /* …281 keys */ } }
 ];
 ```
 
-- **279 keys per language** (272 UI + 7 manual chrome).
+- **281 keys per language** (274 UI + 7 manual chrome).
 - **Resolution:** active language → English → the key itself. `t()` handles `{placeholder}` substitution; missing params leave braces visible rather than printing `undefined`.
 - **`appName` is load-bearing:** visible name and the sentinel `languagesValid()` checks.
 - **Wiring:** `document.documentElement.lang` and `document.title` set in `applyStaticText()`. `setLang()` persists, clears `editingId`, re-renders. Language switch re-localizes the open manual (via `applyText()`) and the open settings dialog.
@@ -224,6 +224,8 @@ Supported block types: `p`, `steps`, `list`, `note`, `warning`, `shortcuts`, `ch
 **Data & depots** — multi-depot add/rename/delete (auto-recreates a default if the last goes), switch with dropdown menu, per-depot item lists, active depot persisted. Sort/selection/filter/paging reset on switch. **Page size no longer resets.**
 
 **Items** — add (name, location, category, amount), inline row edit (Enter jumps fields, Escape cancels), single delete with confirm.
+
+**Per-item dates** — each item records `dateAdded` and `dateModified` (ISO 8601 UTC with milliseconds). Old items have `null` and display `-` (no backfill). Both columns are toggleable, sortable (nulls to end in both directions), visible by default. `dateModified` updates only on actual field changes: inline edit save, bulk edit apply, bulk merge (survivor keeps its `dateAdded`, gets `dateModified = now`), category dropdown change (through inline-edit change detection). Dates are not searched.
 
 **Finding things** — live search across name/location/category, clear button, 3-state sorting with `aria-sort` and indicators, pagination 5/10/15/20. **Page-size preference persisted.**
 
@@ -258,8 +260,8 @@ Supported block types: `p`, `steps`, `list`, `note`, `warning`, `shortcuts`, `ch
 
 ## 6. Features partially implemented (real but incomplete)
 
-1. **CSV "optional Category" is unreachable dead code.** `analyzeCsvImport` keeps `catIdx === -1` branches and sets `catIdx = 2`, but the preceding header check demands exactly `['name','location','category','amount']` and `header.length === 4`. The "absent column" path can never run. Behaviour exists on paper only.
-2. **`DC.el` count history.** Original context recorded 143. The manual plan predicted 144; Act measured **150** as the actual baseline. Manual work brought it to 154; orientation work brought it to 158; columns work brought it to **164** (current). Live verification at every Act found 0 duplicates and 0 dangling, and the changelog work verified `Object.keys(DC.el)` was byte-identical before/after at 164 — so the current 164 is trustworthy. The original 143 was likely a stale reading — the root cause of the 143-vs-150 gap was never investigated. Worth a 30-second check if it matters again: `Object.keys(DC.el).filter(k => !document.getElementById(k)).length` should be 0.
+1. **CSV "optional Category" is unreachable dead code.** `analyzeCsvImport` keeps `catIdx === -1` branches and sets `catIdx = 2`, but the preceding header check still requires `['name','location','category','amount']` as the first four columns (any accepted header fixes Category at index 2). After the per-item dates work, the header validator additionally accepts optional trailing `DateAdded` / `DateModified` columns (4/5/6 total), but Category is still at fixed index 2 in every accepted header — the optional-Category dead branches remain unreachable. Any future optional-Category work will need to consider the additional optional-column axis.
+2. **`DC.el` count history.** Original context recorded 143. The manual plan predicted 144; Act measured **150** as the actual baseline. Manual work brought it to 154; orientation work brought it to 158; columns work brought it to 164; changelog work left it unchanged at 164; dates work brought it to **168** (current). Live verification at every Act found 0 duplicates and 0 dangling. The original 143 was likely a stale reading — the root cause of the 143-vs-150 gap was never investigated. Worth a 30-second check if it matters again: `Object.keys(DC.el).filter(k => !document.getElementById(k)).length` should be 0.
 
 ---
 
@@ -275,7 +277,7 @@ Supported block types: `p`, `steps`, `list`, `note`, `warning`, `shortcuts`, `ch
 - **Item metadata beyond name/location/amount/category.** No notes, unit, barcode, min-stock, timestamps.
 - **Print/PDF.** None. The manual has no print stylesheet either.
 - **Item move between depots / depot menu pagination.** Only via export+import.
-- **In-manual search.** Deliberate: 12 sections, not needed.
+- **In-manual search.** Deliberate: 13 sections, not needed.
 
 ---
 
@@ -289,6 +291,7 @@ Supported block types: `p`, `steps`, `list`, `note`, `warning`, `shortcuts`, `ch
 6. **Bulk edit's empty-Category = clear** is deliberate and mirrors Location, but "leave category alone" and "clear category" are one checkbox apart. Undocumented nuance.
 7. **Merge semantics in bulk edit** (lowest id kept, amounts summed) are irreversible and not previewed as counts-of-loss. Implemented, but not stated as policy.
 8. **DC.el baseline measurement discrepancy** (see §6.2). Not a defect, but the cause of the 6-entry gap between the plan's static count and Act's measured count is unexplained.
+9. **Bulk edit report counts selected items, not actually-changed items.** When the target value equals the current value on all selected items, the Step 3 report still says "N items updated." — before the dates feature this was invisible, but now the user sees `dateModified` unchanged on the items the report claims were updated. Pre-existing behavior; only the report text is affected (timestamps and data are correct). Minor UX inconsistency. Worth a small fix if bulk edit is ever revisited: count only items where at least one field actually changed, matching the existing `changed` boolean used by the timestamp logic.
 
 ---
 
@@ -303,6 +306,7 @@ Supported block types: `p`, `steps`, `list`, `note`, `warning`, `shortcuts`, `ch
 - Column visibility: computed grid templates (`--dc-desktop-columns` on `.list-head`/`.row`, `--dc-mobile-areas` at `max-width:700px`) are the thing to assert, not just that cells are absent — `display:none` alone would leave empty tracks. The registry's `loc ↔ location` and `category ↔ cat` mappings are deliberate and worth guarding in tests. Escape priority is modal → columns popover → depot menu; clicking Settings is an outside click and closes the popover by design, so a "language switch while open" test must use the language API, not the Settings dialog.
 - Changelog: the watermark uses `acknowledgeTime() = max(now, newest listed entry)` — without it, a fresh install with a future-dated seeded entry would falsely surface the whole history. Verify by clearing storage and confirming no popup even when the newest entry date is ahead of the device clock. Dismissal advances the watermark the same way. For testing "unseen" reliably, seed a far-future watermark (`2030-01-01T00:00:00.000Z`), not `new Date().toISOString()` — the latter can be behind a seeded entry date and cause a spurious popup in the test.
 - Dead-code cleanup pass: after this pass, the only remaining known dead items in the codebase are the CSV optional-Category branches (Section 6.1) and DC.el count history (Section 6.2 — now a historical note).
+- Per-item dates: the CSV 6-column round-trip must be tested for both `{ dateAdded: X, dateModified: X }` (never-edited new item) and `{ dateAdded: null, dateModified: Y }` (edited old item). The latter is the state an old item enters when edited after the feature ships — export writes empty DateAdded and ISO DateModified; import must preserve dateModified independently, not null it when dateAdded is empty. Null-date sort must be tested in both asc and desc — nulls stay at the end either way (if nulls float to top in desc, the null decision got multiplied by the direction reversal). Bulk-edit change-detection and merge timestamping were verified at scale in a subsequent runtime pass — 2 items changed, 1 untouched; no-op bulk leaves all dateModified identical; merge survivor keeps its own dateAdded and gets `dateModified = now`.
 
 ---
 

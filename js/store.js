@@ -72,7 +72,11 @@ function loadState(){
                 amount: (typeof it.amount === 'number' && isFinite(it.amount) && it.amount >= 0 && it.amount % 1 === 0) ? it.amount : 1,
                 /* Fix (category): migrate missing/invalid category to '' — silent,
                    additive optional field (same pattern as amount) */
-                category: (typeof it.category === 'string') ? String(it.category).slice(0, 200) : ''
+                category: (typeof it.category === 'string') ? String(it.category).slice(0, 200) : '',
+                /* Fix (date columns): additive optional timestamps. Missing or unparseable
+                   values normalize to null — no fabricated or back-filled dates. */
+                dateAdded: DC.utils.normalizeIsoDate(it.dateAdded),
+                dateModified: DC.utils.normalizeIsoDate(it.dateModified)
               };
               if (rec.id !== null && rec.id > maxItem) maxItem = rec.id;
               items.push(rec);
@@ -127,7 +131,10 @@ function loadState(){
             name: String(oit.name).slice(0, 200),
             location: (typeof oit.location === 'string') ? String(oit.location).slice(0, 200) : '',
             amount: 1, // Fix (Phase 4): legacy items had no amount — default silently
-            category: '' // Fix (category): legacy items had no category — default silently
+            category: '', // Fix (category): legacy items had no category — default silently
+            /* Fix (date columns): legacy items have no dates — stay null */
+            dateAdded: null,
+            dateModified: null
           };
           if (orec.id !== null && orec.id > maxId) maxId = orec.id;
           items.push(orec);

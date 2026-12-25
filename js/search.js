@@ -29,9 +29,12 @@ function getFilteredItems(){
   /* Fix (sortable columns): apply the active sort AFTER filtering (never bypasses
      search), case-insensitive via locale-aware comparison in the current language. */
   if (state.sort.key){
+    /* Fix (date columns): the comparison moved to DC.sort.compareItems() so the two date
+       columns can sort by timestamp (unknown values last) while text columns keep the
+       existing locale-aware comparison. Filtering above is unchanged. Call-time forward
+       reference — sort.js loads after this file, the comparison runs at render time. */
     var k = state.sort.key;
-    var m = (state.sort.dir === 'desc') ? -1 : 1;
-    list.sort(function(x, y){ return x[k].localeCompare(y[k], state.lang) * m; });
+    list.sort(function(x, y){ return DC.sort.compareItems(x, y, k, state.sort.dir); });
   }
   return list;
 }

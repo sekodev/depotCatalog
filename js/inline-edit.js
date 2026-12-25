@@ -112,10 +112,18 @@ async function saveInlineEdit(){
     });
     if (!go2){ (locInput || nameInput).focus(); return; } // stay in edit mode
   }
+  /* Fix (date columns): only an actual field change touches dateModified; saving the
+     same values leaves the stored timestamp byte-identical. Hidden fields already fell
+     back to the stored value above, so they compare equal. dateAdded is never changed. */
+  var changed = (name !== it.name) ||
+                (location !== it.location) ||
+                (amount !== it.amount) ||
+                (category !== it.category);
   it.name = name;
   if (locInput) it.location = location;   // Fix (column visibility): a hidden field keeps its stored value
   if (amountInput) it.amount = amount;    // Fix (Phase 4): persist edited amount
   if (catInput) it.category = category;   // Fix (category): persist edited category (no validation)
+  if (changed) it.dateModified = new Date().toISOString();
   state.editingId = null;
   DC.store.save(); // Fix (auto-save): shared save honors the auto-save toggle
   renderList();

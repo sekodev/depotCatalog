@@ -57,6 +57,9 @@ window.DEPOT_LANGUAGES = [
          is the sortable stock-list column header. */
       category: "Category",
       colCategory: "Category",
+      /* Fix (date columns): column-header keys for the two read-only timestamps. */
+      colDateAdded: "Date added",
+      colDateModified: "Date modified",
       /* Fix (category dropdown): the Category field is a dropdown; its first option opens
          an inline "new category" editor instead of a modal. */
       categoryDropdownAddNew: "Add new category",
@@ -387,6 +390,9 @@ window.DEPOT_LANGUAGES = [
          stok listesi sütun başlığıdır. */
       category: "Kategori",
       colCategory: "Kategori",
+      /* Fix (date columns): iki salt okunur zaman damgasının sütun başlığı anahtarları. */
+      colDateAdded: "Eklenme tarihi",
+      colDateModified: "Değiştirilme tarihi",
       /* Fix (category dropdown): Kategori alanı bir açılır listedir; ilk seçenek modal
          yerine satır içi "yeni kategori" düzenleyicisini açar. */
       categoryDropdownAddNew: "Yeni kategori ekle",

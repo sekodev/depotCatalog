@@ -83,7 +83,31 @@ function resetSort(){
   updateSortHeaders();
 }
 
+/* Fix (date columns): nullable date comparison. An unknown (null) date always sorts
+   to the end, in BOTH directions — the null decision is therefore taken outside the
+   direction multiplier and is never reversed. Canonical ISO strings compare
+   chronologically, so a plain string comparison is exact. */
+function compareNullableDates(a, b, dir){
+  if (!a && !b) return 0;
+  if (!a) return 1;
+  if (!b) return -1;
+  var cmp = (a < b) ? -1 : (a > b ? 1 : 0);
+  return (dir === 'desc') ? -cmp : cmp;
+}
+/* Fix (date columns): one shared comparator for every sortable column. Text columns keep
+   the existing case-insensitive, locale-aware comparison; the date columns use the
+   nullable-date rule above. Called from js/search.js at render time (call-time forward
+   reference: search.js loads before sort.js, comparison happens after all load). */
+function compareItems(x, y, key, dir){
+  if (key === 'dateAdded' || key === 'dateModified'){
+    return compareNullableDates(x[key], y[key], dir);
+  }
+  var multiplier = (dir === 'desc') ? -1 : 1;
+  return x[key].localeCompare(y[key], state.lang) * multiplier;
+}
+
 /* Exports. */
+DC.sort.compareItems = compareItems;
 DC.sort.cycleSort = cycleSort;
 DC.sort.resetSort = resetSort;
 DC.sort.updateSortHeaders = updateSortHeaders;

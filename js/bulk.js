@@ -274,7 +274,7 @@ function closeBulk2(){
   bulkFocusAfterClose();
 }
 
-function mergeDuplicates(){
+function mergeDuplicates(nowIso){
   /* Scan the WHOLE active depot (edited + untouched items) after the field changes
      and merge every group sharing a normalized name+location: lowest id is kept,
      amounts are summed, the rest are removed. Returns { mergedN, removedN, results }. */
@@ -294,6 +294,9 @@ function mergeDuplicates(){
     var total = 0;
     g.forEach(function(m){ total += m.amount; });
     g[0].amount = total; // mutate the keeper object directly — it stays in dep.items
+    /* Fix (date columns): the surviving item keeps its own dateAdded and receives the
+       apply timestamp as dateModified; dates of merged-away items are discarded. */
+    g[0].dateModified = nowIso;
     for (var j = 1; j < g.length; j++) removeIds[g[j].id] = true;
     removedN += g.length - 1;
     mergedN += g.length;
@@ -309,9 +312,16 @@ function handleBulkApply(){
   if (!plan || !dep){ closeBulk2(); return; }
   var ids = plan.ids, changes = plan.changes;
   var catChangedN = 0; // Fix (category): items that actually received a different category
+  /* Fix (date columns): one timestamp per apply operation; an item is stamped only when
+     at least one selected field actually differs from its current value. */
+  var nowIso = new Date().toISOString();
   // 1) apply the confirmed field changes
   dep.items.forEach(function(it){
     if (ids.indexOf(it.id) === -1) return;
+    var changed = (changes.name !== false && changes.name !== it.name) ||
+                  (changes.location !== false && changes.location !== it.location) ||
+                  (changes.amount !== false && changes.amount !== it.amount) ||
+                  (changes.category !== false && changes.category !== it.category);
     if (changes.name !== false) it.name = changes.name;
     if (changes.location !== false) it.location = changes.location;
     if (changes.amount !== false) it.amount = changes.amount;
@@ -319,9 +329,10 @@ function handleBulkApply(){
       if (it.category !== changes.category) catChangedN++;
       it.category = changes.category;
     }
+    if (changed) it.dateModified = nowIso; // Fix (date columns): only actual changes
   });
   // 2) merge duplicates created by the edit (whole-depot scan, mirrors the preview)
-  var mergeRes = mergeDuplicates();
+  var mergeRes = mergeDuplicates(nowIso); // Fix (date columns): the survivor is stamped
   // nextItemId: removed ids are never reused — only guarantee it stays above the max id
   if (mergeRes.removedN > 0){
     var maxId = dep.items.reduce(function(mx, it){ return Math.max(mx, it.id); }, 0);

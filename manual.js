@@ -87,6 +87,7 @@ window.DEPOT_MANUAL = [
         title: "Adding products",
         blocks: [
           { type: "p", text: "“Add/Import Product” opens the add form. Every product has a name, a location, a category and an amount." },
+          { type: "p", text: "Each product also records when it was added and when it was last changed. Both appear as hideable columns in the list." },
           { type: "steps", items: [
             "Type the product name. Products that already exist in this depot appear underneath as you type.",
             "Press Enter to move from Product name to Location, then to Category, then to Amount.",
@@ -143,10 +144,11 @@ window.DEPOT_MANUAL = [
         id: "sorting",
         title: "Sorting and pages",
         blocks: [
-          { type: "p", text: "Click the Product, Location or Category header to cycle through ascending, descending and unsorted. The arrow in the header shows the current state." },
+          { type: "p", text: "Click the Product, Location, Category, Date added or Date modified header to cycle through ascending, descending and unsorted. The arrow in the header shows the current state." },
           { type: "list", items: [
             "Sorting never changes your data, it only changes the order on screen.",
             "Sorting is kept while you search and is reset when you switch depots.",
+            "Items without a date always stay at the end of the list, in both directions.",
             "Items per page can be 5, 10, 15 or 20, and the choice is remembered on this device.",
             "Changing the page size goes back to page 1."
           ]}
@@ -173,7 +175,7 @@ window.DEPOT_MANUAL = [
           { type: "p", text: "CSV is the transfer format: use it to move a depot to another device or to open the list in a spreadsheet." },
           { type: "list", items: [
             "“Export to CSV” saves the active depot only, as depotCatalog_<depot>_D<date>_T<time>.csv.",
-            "The file is UTF-8 and uses the header Name,Location,Category,Amount.",
+            "The file is UTF-8 and uses the header Name,Location,Category,Amount,DateAdded,DateModified.",
             "If the depot has a custom icon, an extra “# depotIcon:” line is written above the header.",
             "“Import from CSV” adds the rows of the file to the active depot; existing items stay as they are."
           ]},
@@ -182,10 +184,13 @@ window.DEPOT_MANUAL = [
             ["Name", "Yes", "A row without a name is skipped."],
             ["Location", "Yes", "The value may be empty; those rows are reported after import."],
             ["Category", "Yes", "The value may be empty."],
-            ["Amount", "Yes", "A missing or invalid value becomes 1 and is reported."]
+            ["Amount", "Yes", "A missing or invalid value becomes 1 and is reported."],
+            ["DateAdded", "No", "Optional; added last, before DateModified. An empty or invalid value leaves the date unknown."],
+            ["DateModified", "No", "Optional; the last column. When only DateAdded is given, it is copied from DateAdded."]
           ]},
           { type: "list", items: [
-            "The four columns must appear in exactly that order. The old Name,Location,Amount,Category order is rejected.",
+            "The four base columns must appear in exactly that order; DateAdded and DateModified may follow them. The old Name,Location,Amount,Category order is rejected.",
+            "A four-column file still imports; its items keep unknown dates until they are edited.",
             "A row whose name and location already exist is a duplicate and is skipped.",
             "Category never takes part in duplicate detection."
           ]},
@@ -299,6 +304,7 @@ window.DEPOT_MANUAL = [
         title: "Ürün ekleme",
         blocks: [
           { type: "p", text: "“Ürün Ekle/İçe Aktar” ekleme formunu açar. Her ürünün bir adı, konumu, kategorisi ve adedi vardır." },
+          { type: "p", text: "Her ürün ayrıca ne zaman eklendiğini ve en son ne zaman değiştirildiğini kaydeder. İkisi de listede gizlenebilir sütunlar olarak görünür." },
           { type: "steps", items: [
             "Ürün adını yazın. Bu depoda zaten bulunan ürünler yazarken altında görünür.",
             "Ürün adı alanından Konum'a, sonra Kategori'ye, sonra Adet'e geçmek için Enter'a basın.",
@@ -355,10 +361,11 @@ window.DEPOT_MANUAL = [
         id: "sorting",
         title: "Sıralama ve sayfalar",
         blocks: [
-          { type: "p", text: "Artan, azalan ve sıralanmamış durumlar arasında geçiş yapmak için Ürün, Konum veya Kategori başlığına tıklayın. Başlıktaki ok geçerli durumu gösterir." },
+          { type: "p", text: "Artan, azalan ve sıralanmamış durumlar arasında geçiş yapmak için Ürün, Konum, Kategori, Eklenme tarihi veya Değiştirilme tarihi başlığına tıklayın. Başlıktaki ok geçerli durumu gösterir." },
           { type: "list", items: [
             "Sıralama verilerinizi değiştirmez, yalnızca ekrandaki sırayı değiştirir.",
             "Sıralama arama sırasında korunur ve depo değiştiğinde sıfırlanır.",
+            "Tarihi olmayan kayıtlar, her iki yönde de listenin sonunda kalır.",
             "Sayfa başına öğe 5, 10, 15 veya 20 olabilir ve seçim bu cihazda hatırlanır.",
             "Sayfa boyutu değiştiğinde 1. sayfaya dönülür."
           ]}
@@ -385,7 +392,7 @@ window.DEPOT_MANUAL = [
           { type: "p", text: "CSV aktarım biçimidir: bir depoyu başka bir cihaza taşımak veya listeyi bir hesap tablosunda açmak için kullanın." },
           { type: "list", items: [
             "“CSV'ye Aktar” yalnızca etkin depoyu depotCatalog_<depo>_D<tarih>_T<saat>.csv olarak kaydeder.",
-            "Dosya UTF-8 kodlamasıyla Name,Location,Category,Amount başlığını kullanır.",
+            "Dosya UTF-8 kodlamasıyla Name,Location,Category,Amount,DateAdded,DateModified başlığını kullanır.",
             "Deponun özel bir simgesi varsa başlığın üstüne ek bir “# depotIcon:” satırı yazılır.",
             "“CSV'den İçe Aktar” dosyadaki satırları etkin depoya ekler; var olan kayıtlar olduğu gibi kalır."
           ]},
@@ -394,10 +401,13 @@ window.DEPOT_MANUAL = [
             ["Name", "Evet", "Ürün adı olmayan satır atlanır."],
             ["Location", "Evet", "Değer boş olabilir; bu satırlar aktarım sonrasında bildirilir."],
             ["Category", "Evet", "Değer boş olabilir."],
-            ["Amount", "Evet", "Eksik veya geçersiz değer 1 olur ve bildirilir."]
+            ["Amount", "Evet", "Eksik veya geçersiz değer 1 olur ve bildirilir."],
+            ["DateAdded", "Hayır", "İsteğe bağlı; sona eklenir, DateModified'dan önce gelir. Boş veya geçersiz değer tarihi belirsiz bırakır."],
+            ["DateModified", "Hayır", "İsteğe bağlı; son sütundur. Yalnızca DateAdded verilmişse ondan kopyalanır."]
           ]},
           { type: "list", items: [
-            "Dört sütun tam olarak bu sırayla bulunmalıdır. Eski Name,Location,Amount,Category sırası reddedilir.",
+            "Dört temel sütun tam olarak bu sırayla bulunmalıdır; DateAdded ve DateModified bunları izleyebilir. Eski Name,Location,Amount,Category sırası reddedilir.",
+            "Dört sütunlu bir dosya yine de içe aktarılır; kayıtları düzenlenene kadar tarihleri belirsiz kalır.",
             "Adı ve konumu zaten var olan bir satır yinelenen sayılır ve atlanır.",
             "Kategori, yinelenen kayıt denetimine hiçbir zaman katılmaz."
           ]},

@@ -125,6 +125,22 @@ function applyStaticText(){
   DC.settings.applySettingsText(); // Fix (settings): labels + options for the settings modal
   DC.category.refreshCategorySelects(); // Fix (category dropdown): re-localize + re-derive the option lists
 }
+/* Fix (date columns): date-only, localized display of the stored canonical ISO value.
+   The calendar day shown is the user local one (Intl default time zone). An unknown or
+   invalid date shows the same single hyphen placeholder as an empty Location/Category.
+   No formatted value is cached, so the list re-render that follows a language switch
+   (DC.list.render -> renderList) re-localizes every date cell. */
+function formatDate(value){
+  var iso = DC.utils.normalizeIsoDate(value);
+  if (!iso) return '-';
+  try {
+    return new Intl.DateTimeFormat(state.lang, {
+      year: 'numeric', month: 'short', day: 'numeric'
+    }).format(new Date(iso));
+  } catch(e){
+    return iso.slice(0, 10);
+  }
+}
 function makeCell(text, cls, labelKey, columnId){
   var d = document.createElement('div');
   d.className = cls;
@@ -212,6 +228,12 @@ function renderList(){
         amtCell.appendChild(amtLbl);
         amtCell.appendChild(document.createTextNode(String(it.amount)));
         row.appendChild(amtCell);
+        return;
+      }
+      /* Fix (date columns): timestamps are never raw ISO in the list — they go through
+         the localized date-only formatter (a single hyphen when the date is unknown). */
+      if (col.id === 'dateAdded' || col.id === 'dateModified'){
+        row.appendChild(makeCell(formatDate(it[col.itemKey]), col.cellClass, col.labelKey, col.id));
         return;
       }
       var cellText = (col.itemKey === 'location') ? (it.location || '-')   // Fix (dash for empty location): display-only placeholder; storage keeps ''

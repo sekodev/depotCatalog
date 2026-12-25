@@ -102,7 +102,9 @@ async function handleFormSubmit(ev){
       if (!go2){ el.inpLoc.focus(); return; }
     }
     var newId = state.nextItemId++;
-    state.items.push({ id: newId, name: name, location: location, amount: amountRes.value, category: category }); // Fix (category): category stored (empty string when blank)
+    /* Fix (date columns): a new item gets one creation instant for both timestamps. */
+    var nowIso = new Date().toISOString();
+    state.items.push({ id: newId, name: name, location: location, amount: amountRes.value, category: category, dateAdded: nowIso, dateModified: nowIso }); // Fix (category): category stored (empty string when blank)
     DC.store.save(); // Fix (auto-save): shared save honors the auto-save toggle
     // Show the page that contains the newly added item
     var fl = getFilteredItems();

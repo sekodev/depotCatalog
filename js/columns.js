@@ -24,7 +24,12 @@ var REGISTRY = [
   { id: 'name',     labelKey: 'colName',     locked: true,  sortable: true,  sortKey: 'name',     itemKey: 'name',     cellClass: 'name',     track: '2fr',   area: 'name',   btnKey: 'btnSortName', headKey: 'colNameHead' },
   { id: 'loc',      labelKey: 'colLoc',      locked: false, sortable: true,  sortKey: 'location', itemKey: 'location', cellClass: 'loc',      track: '1.5fr', area: 'loc',    btnKey: 'btnSortLoc',  headKey: 'colLocHead' },
   { id: 'category', labelKey: 'colCategory', locked: false, sortable: true,  sortKey: 'category', itemKey: 'category', cellClass: 'category', track: '1.4fr', area: 'cat',    btnKey: 'btnSortCat',  headKey: 'colCategoryHead' },
-  { id: 'amount',   labelKey: 'amount',      locked: false, sortable: false, sortKey: null,       itemKey: 'amount',   cellClass: 'amount',   track: '.6fr',  area: 'amount', btnKey: null,          headKey: 'colAmountHead' }
+  { id: 'amount',   labelKey: 'amount',      locked: false, sortable: false, sortKey: null,       itemKey: 'amount',   cellClass: 'amount',   track: '.6fr',  area: 'amount', btnKey: null,          headKey: 'colAmountHead' },
+  /* Fix (date columns): read-only timestamps, appended after Amount. Both use the same
+     three-state sort cycle as Name/Location/Category; normalizeEntry() appends missing
+     registry ids, so stored column preferences gain them without a migration. */
+  { id: 'dateAdded',    labelKey: 'colDateAdded',    locked: false, sortable: true, sortKey: 'dateAdded',    itemKey: 'dateAdded',    cellClass: 'dateAdded',    track: '1.4fr', area: 'dateAdded',    btnKey: 'btnSortDateAdded',    headKey: 'colDateAddedHead' },
+  { id: 'dateModified', labelKey: 'colDateModified', locked: false, sortable: true, sortKey: 'dateModified', itemKey: 'dateModified', cellClass: 'dateModified', track: '1.4fr', area: 'dateModified', btnKey: 'btnSortDateModified', headKey: 'colDateModifiedHead' }
 ];
 
 /* In-memory preferences: String(depotId) -> { order: [ids], hidden: [ids] } */
@@ -153,7 +158,7 @@ function applyLayout(){
     var valueNodes = REGISTRY.map(function(c){ return el[c.headKey]; });
     var tail = null;
     /* The trailing header cell (the empty Actions column) is the last child that is not
-       one of the four value headers. Re-inserting the value headers before it keeps
+       one of the value headers. Re-inserting the value headers before it keeps
        header and row order identical even for a stored non-canonical order. */
     for (var i = head.children.length - 1; i >= 0; i--){
       var ch = head.children[i];
@@ -216,7 +221,8 @@ function pruneDepot(depotId){
 }
 
 /* ================= Popover ================= */
-/* Generate the checkbox rows (Location, Category, Amount — Name stays locked). The
+/* Generate the checkbox rows (every non-locked column: Location, Category, Amount and
+   the two date columns — Name stays locked). The
    change events are delegated by app.js, so re-rendering never attaches listeners. */
 function renderPopover(){
   var box = el.columnsOptions;

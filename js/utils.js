@@ -44,11 +44,26 @@ var el = {};
  /* Fix (new category modal) */
  'catOverlay','catModalTitle','catModalLbl','catModalInput','catModalHint','catModalCancel','catModalSave',
  /* Fix (column visibility): toolbar Columns button + anchored popover */
- 'btnColumns','lblColumns','columnsPopover','columnsOptions','btnColumnsReset'
+ 'btnColumns','lblColumns','columnsPopover','columnsOptions','btnColumnsReset',
+ /* Fix (date columns): the two date sort buttons + their header cells */
+ 'colDateAddedHead','btnSortDateAdded','colDateModifiedHead','btnSortDateModified'
 ].forEach(function(id){ el[id] = $(id); });
+
+/* ================= Date helpers ================= */
+/* Fix (date columns): one canonical rule for stored, snapshot and CSV timestamps. Only a
+   non-empty string that Date.parse can read is accepted, and it becomes the canonical
+   ISO-8601 UTC form (milliseconds + Z) so lexicographic order matches chronological
+   order and export -> import round-trips exactly. Anything else (missing, null, number,
+   unparseable) becomes null — items are never dropped because of dates. */
+function normalizeIsoDate(value){
+  if (typeof value !== 'string' || !value.trim()) return null;
+  var time = Date.parse(value);
+  return isFinite(time) ? new Date(time).toISOString() : null;
+}
 
 /* Exports. */
 DC.el = el;
 DC.utils.$ = $;
+DC.utils.normalizeIsoDate = normalizeIsoDate;
 })();
 

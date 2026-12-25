@@ -47,9 +47,11 @@ function handleExport(){
     var customIcon = (state.depotIcons && state.depotIcons[dep.id]) ? DC.icons.depotIconOf(dep.id) : '';
     var lines = [];
     if (customIcon) lines.push('# depotIcon:' + customIcon);
-    lines.push('Name,Location,Category,Amount'); // Fix (field order): Category precedes Amount
+    lines.push('Name,Location,Category,Amount,DateAdded,DateModified'); // Fix (date columns): two optional trailing date columns
     for (var i = 0; i < dep.items.length; i++){
-      lines.push(csvEscape(dep.items[i].name) + ',' + csvEscape(dep.items[i].location) + ',' + csvEscape(dep.items[i].category) + ',' + String(dep.items[i].amount));
+      /* Fix (date columns): canonical ISO values; an unknown date is written as an empty cell. */
+      lines.push(csvEscape(dep.items[i].name) + ',' + csvEscape(dep.items[i].location) + ',' + csvEscape(dep.items[i].category) + ',' + String(dep.items[i].amount) +
+                 ',' + (dep.items[i].dateAdded || '') + ',' + (dep.items[i].dateModified || ''));
     }
     // BOM so spreadsheet apps detect UTF-8 correctly
     var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
@@ -115,13 +117,20 @@ function analyzeCsvImport(text){
      rejected. A trailing empty column (a stray final comma) is tolerated. */
   var header = rows[0].map(function(s){ return s.trim().toLowerCase(); });
   while (header.length && header[header.length - 1] === '') header.pop();
+  /* Fix (date columns): the four base columns are still required in order; the two date
+     columns are optional trailing columns, so 4-, 5- and 6-column files all import.
+     Accepted headers: Name,Location,Category,Amount[,DateAdded[,DateModified]]. */
   var wantHeader = ['name', 'location', 'category', 'amount'];
-  var headerOk = (header.length === wantHeader.length);
+  var headerOk = (header.length >= wantHeader.length && header.length <= 6);
   for (var hh = 0; headerOk && hh < wantHeader.length; hh++){
     if (header[hh] !== wantHeader[hh]) headerOk = false;
   }
+  if (header.length >= 5 && header[4] !== 'dateadded') headerOk = false;
+  if (header.length === 6 && header[5] !== 'datemodified') headerOk = false;
   if (!headerOk) return { error: true, badHeader: true };
   var nameIdx = 0, locIdx = 1, catIdx = 2, amountIdx = 3;
+  var dateAddedIdx = (header.length >= 5) ? 4 : -1;
+  var dateModifiedIdx = (header.length === 6) ? 5 : -1;
   // keys of existing items: imported rows matching these are duplicates too
   var existingKeys = {};
   for (var e = 0; e < state.items.length; e++){
@@ -164,7 +173,18 @@ function analyzeCsvImport(text){
       continue;
     }
     seen[key] = true;
-    valid.push({ name: name, location: location, amount: am, category: category }); // Fix (category)
+    /* Fix (date columns): DateAdded and DateModified are normalized independently — a file
+       may legitimately carry (added = empty, modified = X) for an old item edited after the
+       feature, so a missing added date never blanks a valid modified date. Rules:
+         - no DateModified column (4/5 columns): modified mirrors added (eager mirror);
+         - 6 columns with a known added date but empty/invalid modified: modified = added;
+         - 6 columns with empty/invalid added: added stays null, modified is preserved.
+       An invalid date never rejects a row and is not counted in any summary line. */
+    var dateAdded = (dateAddedIdx === -1) ? null : DC.utils.normalizeIsoDate(cells[dateAddedIdx]);
+    var dateModified = (dateModifiedIdx === -1) ? null : DC.utils.normalizeIsoDate(cells[dateModifiedIdx]);
+    if (dateModifiedIdx === -1) dateModified = dateAdded;
+    if (dateModifiedIdx !== -1 && dateAdded && !dateModified) dateModified = dateAdded;
+    valid.push({ name: name, location: location, amount: am, category: category, dateAdded: dateAdded, dateModified: dateModified }); // Fix (category) + Fix (date columns)
     if (amDefaulted) amountDefaulted++;
     if (!location) noLocation++; // Fix (Phase 5): count imported rows with no location
   }
@@ -214,7 +234,7 @@ function handleImportFile(file){
       result.valid.forEach(function(v){
         var id = state.nextItemId++;
         if (firstNewId === null) firstNewId = id;
-        state.items.push({ id: id, name: v.name, location: v.location, amount: v.amount, category: v.category }); // Fix (category): category imported
+        state.items.push({ id: id, name: v.name, location: v.location, amount: v.amount, category: v.category, dateAdded: v.dateAdded, dateModified: v.dateModified }); // Fix (category): category imported — Fix (date columns): dates imported
       });
       state.editingId = null;
       /* Fix (CSV icon metadata): apply a transported depot icon, overwriting the existing

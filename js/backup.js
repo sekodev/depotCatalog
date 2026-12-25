@@ -49,6 +49,10 @@ function normalizeSnapshots(snaps){
         var amount = items[i].amount;
         if (typeof amount !== 'number' || !isFinite(amount) ||
             amount < 0 || amount % 1 !== 0) items[i].amount = 1;
+        /* Fix (date columns): repair dates the same way — an absent or unparseable value
+           becomes null (never a fabricated date). Silent, in memory only. */
+        items[i].dateAdded = DC.utils.normalizeIsoDate(items[i].dateAdded);
+        items[i].dateModified = DC.utils.normalizeIsoDate(items[i].dateModified);
       }
     }
   }
@@ -83,7 +87,10 @@ function normalizeSnapshot(snapshot){
             location: (typeof it.location === 'string') ? String(it.location).slice(0, 200) : '',
             amount: (typeof it.amount === 'number' && isFinite(it.amount) &&
                      it.amount >= 0 && it.amount % 1 === 0) ? it.amount : 1,
-            category: (typeof it.category === 'string') ? String(it.category).slice(0, 200) : ''
+            category: (typeof it.category === 'string') ? String(it.category).slice(0, 200) : '',
+            /* Fix (date columns): restored items keep their dates (null when absent) */
+            dateAdded: DC.utils.normalizeIsoDate(it.dateAdded),
+            dateModified: DC.utils.normalizeIsoDate(it.dateModified)
           };
           if (rec.id !== null && rec.id > maxItem) maxItem = rec.id;
           items.push(rec);

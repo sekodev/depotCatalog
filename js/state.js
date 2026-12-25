@@ -7,7 +7,7 @@ DC.state = DC.state || {};
 
 /* ================= App state ================= */
 var state = {
-  depots: [],          // [{id, name, items:[{id,name,location,amount,category}]}]
+  depots: [],          // [{id, name, items:[{id,name,location,amount,category,dateAdded,dateModified}]}]
   activeDepotId: null,
   nextDepotId: 1,
   nextItemId: 1,

@@ -282,6 +282,8 @@ function bindEvents(){
   el.btnSortName.addEventListener('click', function(){ cycleSort('name'); });
   el.btnSortLoc.addEventListener('click', function(){ cycleSort('location'); });
   el.btnSortCat.addEventListener('click', function(){ cycleSort('category'); }); // Fix (category)
+  el.btnSortDateAdded.addEventListener('click', function(){ cycleSort('dateAdded'); }); // Fix (date columns)
+  el.btnSortDateModified.addEventListener('click', function(){ cycleSort('dateModified'); }); // Fix (date columns)
   el.selectAll.addEventListener('change', toggleSelectAll); // Fix (batch select)
   el.btnDelSelected.addEventListener('click', handleDeleteSelected); // Fix (batch select)
   /* Fix (column visibility): toolbar Columns button + anchored popover. Change events

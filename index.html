@@ -166,6 +166,13 @@
         <button type="button" id="btnSortCat" class="sort-btn" aria-label=""></button>
       </div>
       <div role="columnheader" id="colAmountHead"><span id="colAmount"></span></div>
+      <!-- Fix (date columns): read-only timestamps; both sortable (same 3-state cycle) -->
+      <div id="colDateAddedHead" role="columnheader" aria-sort="none">
+        <button type="button" id="btnSortDateAdded" class="sort-btn" aria-label=""></button>
+      </div>
+      <div id="colDateModifiedHead" role="columnheader" aria-sort="none">
+        <button type="button" id="btnSortDateModified" class="sort-btn" aria-label=""></button>
+      </div>
       <div role="columnheader"><span></span></div>
     </div>
     <!-- a11y: list semantics (safer than table roles: inline-edit inputs inside rows

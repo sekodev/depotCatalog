@@ -30,6 +30,9 @@
   .row .loc{grid-area:loc}
   .row .amount{grid-area:amount}
   .row .category{grid-area:cat}
+  /* Fix (date columns): mobile grid areas for the two date cells */
+  .row .dateAdded{grid-area:dateAdded}
+  .row .dateModified{grid-area:dateModified}
   .row .check{grid-area:check}
   .row .actions{grid-area:actions;flex-direction:column;align-self:center}
   #listBody .row:not(.editing) > [data-label]::before{

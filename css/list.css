@@ -1,5 +1,5 @@
 /* ---------- Stock list ---------- */
-.list-card{padding:0;overflow:hidden;--dc-desktop-columns:2fr 1.5fr 1.4fr .6fr;--dc-mobile-areas:"check name actions" "check loc actions" "check cat actions" "check amount actions"} /* Fix (column visibility): canonical fallback values before the first render; JS sets them per depot on this shared host */
+.list-card{padding:0;overflow:hidden;--dc-desktop-columns:2fr 1.5fr 1.4fr .6fr 1.4fr 1.4fr;--dc-mobile-areas:"check name actions" "check loc actions" "check cat actions" "check amount actions" "check dateAdded actions" "check dateModified actions"} /* Fix (column visibility): canonical fallback values before the first render; JS sets them per depot on this shared host */
 .list-head{
   /* Fix (header alignment): the Actions header cell is empty, so its `auto` track sized to
      0 — while a row's Actions cell holds two 44px icon buttons plus a .35rem gap (93.6px).
@@ -38,6 +38,10 @@ input[type="checkbox"]{accent-color:var(--accent);width:18px;height:18px}
 /* Fix (category): Category cell mirrors Location/Amount exactly (same mono font, size,
    line-height and left alignment) so the three columns line up vertically. */
 .row .category{color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;line-height:1.2;word-break:break-word}
+/* Fix (date columns): the two date cells mirror the Category/Location/Amount styling (same
+   muted mono font, size, line-height and left alignment) so every value column keeps
+   identical vertical metrics. */
+.row .dateAdded,.row .dateModified{color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;line-height:1.2;word-break:break-word}
 .row .actions{display:flex;gap:.35rem}
 .icon-btn{
   background:none;border:1px solid transparent;border-radius:8px;
